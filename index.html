@@ -1,0 +1,1979 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>game setting robot</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@600;700;900&display=swap" rel="stylesheet" />
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.25rem; }
+      * { box-sizing: border-box; }
+      :root{
+        --bg:#f2f6f3; --surface:#ffffff; --surface2:#eaf1ec; --ink:#1d2a23; --muted:#57685e;
+        --brand:#14604a; --brand-deep:#0c4232; --brand-soft:#dcebe2;
+        --accent:#c97a12; --accent-soft:#fbeed3; --line:#d3ded6; --danger:#a33b2e;
+        --chip:#eef4f0; --shadow:0 10px 30px rgba(12,66,50,.10);
+      }
+      @media (prefers-color-scheme: dark){
+        :root{
+          --bg:#0f1512; --surface:#18211c; --surface2:#1f2b24; --ink:#e9f0ea; --muted:#a7b8ad;
+          --brand:#3fae87; --brand-deep:#8fd4ba; --brand-soft:#22392e;
+          --accent:#e8a94e; --accent-soft:#3a2c14; --line:#2c3d33; --danger:#e08a7d;
+          --chip:#1f2b24; --shadow:0 10px 30px rgba(0,0,0,.45);
+        }
+      }
+      html{ scroll-behavior:smooth; }
+      body{ margin:0; background:var(--bg); color:var(--ink);
+        font-family:"Noto Sans TC", system-ui, sans-serif; font-size:17px; line-height:1.65; }
+      h1,h2,h3,.serif{ font-family:"Noto Serif TC","Noto Sans TC",serif; }
+      .wrap{ max-width:1240px; margin:0 auto; padding:0 18px 64px; }
+
+      /* ---------- header ---------- */
+      header.hero{ background:var(--brand-deep); color:#f2f7f3; }
+      @media (prefers-color-scheme: dark){ header.hero{ background:#0a2e21; } }
+      .hero-in{ max-width:1240px; margin:0 auto; padding:34px 18px 28px; }
+      .hero h1{ margin:0 0 8px; font-size:clamp(28px,4.5vw,44px); font-weight:900; letter-spacing:.02em; }
+      .hero p.lede{ margin:0; max-width:46em; color:#cfe3d6; font-size:clamp(15px,2vw,18px); }
+      /* ---------- layout ---------- */
+      .layout{ display:grid; grid-template-columns:400px 1fr; gap:22px; margin-top:24px; align-items:start; }
+      @media (max-width:960px){ .layout{ grid-template-columns:1fr; } }
+      .panel{ background:var(--surface); border:1px solid var(--line); border-radius:14px; box-shadow:var(--shadow); }
+      form.panel{ padding:20px; position:sticky; top:14px; }
+      @media (max-width:960px){ form.panel{ position:static; } }
+      form.panel h2{ margin:0 0 4px; font-size:21px; }
+      form.panel .sub{ color:var(--muted); font-size:14.5px; margin:0 0 14px; }
+      fieldset{ border:0; margin:0 0 18px; padding:0; }
+      legend, .flabel{ font-weight:900; font-size:15.5px; margin-bottom:8px; display:block; }
+      .hint{ color:var(--muted); font-size:13.5px; margin-top:6px; }
+      .seg{ display:flex; flex-wrap:wrap; gap:8px; }
+      .seg button{ flex:1 1 auto; min-height:44px; padding:8px 12px; border-radius:10px; cursor:pointer;
+        border:1.5px solid var(--line); background:var(--chip); color:var(--ink);
+        font:inherit; font-weight:700; font-size:15.5px; }
+      .seg button[aria-pressed="true"]{ background:var(--brand); border-color:var(--brand); color:#fff; }
+      @media (prefers-color-scheme: dark){ .seg button[aria-pressed="true"]{ color:#0b1f16; } }
+      .seg button small{ display:block; font-weight:500; font-size:12.5px; opacity:.85; }
+      select, input[type="number"]{ width:100%; padding:9px 12px; border-radius:10px; border:1.5px solid var(--line);
+        background:var(--surface); color:var(--ink); font:inherit; font-size:16px; min-height:44px; }
+      /* ---------- book multi-select ---------- */
+      .book-summary{ background:var(--brand-soft); border-radius:10px; padding:10px 12px; margin-bottom:10px; }
+      .book-summary-head{ display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; }
+      .book-summary-head b{ font-size:15px; }
+      .book-actions{ display:flex; gap:6px; flex-wrap:wrap; }
+      .book-actions button{ min-height:36px; padding:5px 12px; border-radius:999px; cursor:pointer; font:inherit; font-size:13.5px; font-weight:700;
+        border:1.5px solid var(--brand); background:var(--surface); color:var(--brand); }
+      .book-chips{ display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+      .book-chips:empty{ display:none; }
+      .book-chip{ display:inline-flex; align-items:center; gap:6px; background:var(--surface); border:1.5px solid var(--brand);
+        color:var(--ink); border-radius:999px; padding:4px 6px 4px 12px; font-size:14px; font-weight:700; }
+      .book-chip button{ width:28px; height:28px; min-height:28px; border:0; border-radius:50%; cursor:pointer; background:var(--brand); color:#fff;
+        font-size:15px; line-height:1; display:grid; place-items:center; padding:0; }
+      @media (prefers-color-scheme: dark){ .book-chip button{ color:#0b1f16; } }
+      .book-empty{ color:var(--danger); font-weight:700; font-size:14px; margin-top:6px; }
+      .book-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:6px; max-height:330px; overflow-y:auto;
+        border:1.5px solid var(--line); border-radius:10px; padding:8px; background:var(--surface2); }
+      @media (max-width:520px){ .book-grid{ grid-template-columns:repeat(2,1fr); } }
+      .book-item{ display:flex; align-items:center; gap:7px; min-height:44px; padding:7px 9px; border-radius:8px; cursor:pointer;
+        background:var(--surface); border:1.5px solid var(--line); font-size:14.5px; line-height:1.35; }
+      .book-item input[type="checkbox"]{ width:19px; height:19px; flex:0 0 19px; accent-color:var(--brand); cursor:pointer; margin:0; }
+      .book-item:has(input:checked){ background:var(--brand-soft); border-color:var(--brand); font-weight:900; }
+      .grid2{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+      .grid3{ display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; }
+      .gen-btn{ width:100%; min-height:54px; border:0; border-radius:12px; cursor:pointer;
+        background:var(--brand); color:#fff; font:inherit; font-weight:900; font-size:19px; letter-spacing:.05em; }
+      @media (prefers-color-scheme: dark){ .gen-btn{ color:#0b1f16; } }
+      .gen-btn:active{ transform:translateY(1px); }
+      .mini-btn{ min-height:44px; padding:8px 16px; border-radius:10px; cursor:pointer; font:inherit; font-weight:700;
+        border:1.5px solid var(--brand); background:transparent; color:var(--brand); }
+      .mini-btn.solid{ background:var(--brand); color:#fff; }
+      @media (prefers-color-scheme: dark){ .mini-btn.solid{ color:#0b1f16; } }
+      .hidden{ display:none !important; }
+
+      /* ---------- output ---------- */
+      .out-head{ padding:22px 24px 6px; }
+      .out-head h2{ margin:0; font-size:clamp(23px,3vw,30px); }
+      .out-head .meta{ color:var(--muted); margin-top:4px; }
+      .empty{ padding:34px 24px 40px; color:var(--muted); }
+      .empty strong{ color:var(--ink); }
+      .actions{ display:flex; flex-wrap:wrap; gap:10px; padding:14px 24px 4px; }
+      section.block{ padding:18px 24px 8px; }
+      section.block > h3{ font-size:20px; margin:0 0 10px; padding-bottom:6px; border-bottom:2px solid var(--brand-soft); }
+      section.block > h3 .tag{ font-family:"Noto Sans TC",sans-serif; font-size:12.5px; font-weight:700;
+        background:var(--accent-soft); color:var(--accent); border-radius:999px; padding:2px 10px; margin-left:8px; vertical-align:middle; }
+      table.tl{ width:100%; border-collapse:collapse; font-size:15.5px; }
+      table.tl th, table.tl td{ text-align:left; padding:8px 10px; border-bottom:1px solid var(--line); vertical-align:top; }
+      table.tl th{ color:var(--muted); font-size:13.5px; white-space:nowrap; }
+      table.tl td.time{ white-space:nowrap; font-weight:700; color:var(--brand); }
+      .kv{ display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:10px; }
+      .kv div{ background:var(--surface2); border-radius:10px; padding:10px 14px; }
+      .kv b{ display:block; font-size:13px; color:var(--muted); margin-bottom:2px; }
+      .game{ border:1.5px solid var(--line); border-radius:12px; padding:16px 18px; margin:0 0 14px; }
+      .game h4{ margin:0 0 2px; font-size:19px; font-family:"Noto Serif TC",serif; }
+      .game .gmeta{ color:var(--muted); font-size:14px; margin-bottom:8px; }
+      .game p{ margin:6px 0; }
+      .game ol, .game ul{ margin:6px 0 6px; padding-left:22px; }
+      .game .lbl{ font-weight:900; color:var(--brand-deep); }
+      @media (prefers-color-scheme: dark){ .game .lbl{ color:var(--brand); } }
+      .script-box{ background:var(--surface2); border-radius:10px; padding:10px 14px; font-size:15.5px; }
+      .boundary{ background:#fdeeea; border:1px solid #eec5bd; border-radius:10px; padding:10px 14px; }
+      @media (prefers-color-scheme: dark){ .boundary{ background:#33201c; border-color:#5c3a33; } }
+      .checklist{ list-style:none; padding:0; margin:8px 0; }
+      .checklist li{ padding:7px 0 7px 30px; position:relative; border-bottom:1px dashed var(--line); }
+      .checklist li::before{ content:"✓"; position:absolute; left:4px; top:7px; color:var(--brand); font-weight:900; }
+      .closing{ background:var(--brand-soft); border-radius:12px; padding:16px 18px; }
+      .closing p{ margin:6px 0; }
+      .src{ font-size:14px; color:var(--muted); }
+
+      /* ---------- RPG ---------- */
+      .rpg-wrap{ border:2px solid var(--accent); border-radius:14px; margin:18px 24px 8px; overflow:hidden; }
+      .rpg-head{ background:var(--accent-soft); padding:16px 20px 10px; }
+      .rpg-head h3{ margin:0; font-size:23px; }
+      .rpg-body{ padding:6px 20px 16px; }
+      .rpg-body h4{ font-family:"Noto Serif TC",serif; font-size:18.5px; margin:20px 0 8px; color:var(--brand-deep); }
+      @media (prefers-color-scheme: dark){ .rpg-body h4{ color:var(--brand); } }
+      .world{ font-size:16.5px; background:var(--surface2); border-radius:10px; padding:12px 16px; }
+      .flow{ display:flex; flex-wrap:wrap; align-items:stretch; gap:0; margin:10px 0; }
+      .fnode{ flex:1 1 130px; background:var(--surface); border:1.5px solid var(--brand); border-radius:10px;
+        padding:9px 11px; font-size:14px; position:relative; }
+      .fnode b{ display:block; font-size:15px; }
+      .fnode.side{ border-style:dashed; border-color:var(--accent); }
+      .fnode.end{ background:var(--brand-soft); }
+      .farrow{ align-self:center; padding:0 5px; color:var(--brand); font-weight:900; font-size:18px; }
+      .chapter{ border:1.5px solid var(--line); border-radius:12px; padding:14px 16px; margin:0 0 12px; }
+      .chapter h5{ margin:0 0 4px; font-size:17.5px; font-family:"Noto Serif TC",serif; }
+      .npc{ border:1.5px solid var(--line); border-left:6px solid var(--accent); border-radius:10px; padding:12px 16px; margin:0 0 12px; }
+      .npc h5{ margin:0 0 2px; font-size:17px; font-family:"Noto Serif TC",serif; }
+      .npc .role{ color:var(--muted); font-size:14px; margin-bottom:6px; }
+      .npc dl{ margin:0; }
+      .npc dt{ font-weight:900; font-size:14px; color:var(--brand-deep); margin-top:8px; }
+      @media (prefers-color-scheme: dark){ .npc dt{ color:var(--brand); } }
+      .npc dd{ margin:2px 0 0; }
+      .handbook{ background:var(--surface2); border-radius:10px; padding:12px 16px; margin:0 0 12px; }
+      .handbook h5{ margin:0 0 6px; font-size:16.5px; }
+      .handbook ul{ margin:4px 0; padding-left:20px; }
+
+      /* ---------- life-study focus (pre-outline) ---------- */
+      .life-box{ padding:22px 24px 20px; }
+      .life-box h2{ margin:0; font-size:25px; }
+      .life-box .life-sub{ color:var(--muted); margin:6px 0 0; }
+      .life-card{ border:1.5px solid var(--line); border-radius:12px; padding:15px 17px; margin:14px 0 0; background:var(--surface); }
+      .life-card h3{ margin:0 0 4px; font-size:19px; }
+      .life-card .center{ margin:4px 0 8px; }
+      .life-card .center b, .life-card .pts b, .life-card .mech b{ color:var(--brand-deep); }
+      @media (prefers-color-scheme: dark){ .life-card .center b, .life-card .pts b, .life-card .mech b{ color:var(--brand); } }
+      .life-card ol{ margin:4px 0 8px; padding-left:22px; }
+      .life-card ol li{ margin:3px 0; }
+      .life-card ol li.hl{ background:var(--accent-soft); border-radius:6px; padding:2px 6px; }
+      .life-src{ font-size:14px; color:var(--muted); border-top:1px dashed var(--line); padding-top:8px; margin-top:8px; }
+      .life-mech{ background:var(--surface2); border-radius:10px; padding:10px 13px; margin-top:10px; font-size:15px; }
+      .life-mech ul{ margin:4px 0; padding-left:20px; }
+      .life-go{ width:100%; min-height:54px; border:0; border-radius:12px; cursor:pointer; background:var(--brand); color:#fff; font:inherit; font-weight:900; font-size:18px; margin-top:16px; }
+      @media (prefers-color-scheme: dark){ .life-go{ color:#0b1f16; } }
+      .life-combo{ background:var(--brand-soft); border-radius:10px; padding:10px 14px; margin-top:12px; font-size:15px; }
+      footer.note{ color:var(--muted); font-size:14px; margin-top:26px; text-align:center; }
+      .toast{ position:fixed; left:50%; bottom:22px; transform:translateX(-50%) translateY(80px); transition:transform .25s;
+        background:var(--brand-deep); color:#fff; padding:10px 20px; border-radius:999px; font-weight:700; z-index:50; }
+      .toast.show{ transform:translateX(-50%) translateY(0); }
+      /* ---------- three stages ---------- */
+      .steps-bar{ display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:20px; }
+      @media(max-width:640px){ .steps-bar{ grid-template-columns:1fr; } }
+      .step-pill{ background:var(--surface); border:1.5px solid var(--line); border-radius:12px; padding:12px 14px; display:flex; gap:12px; align-items:flex-start; }
+      .step-pill.active{ border-color:var(--brand); background:var(--brand-soft); }
+      .step-pill.done{ border-color:var(--brand); }
+      .step-num{ width:34px; height:34px; flex:0 0 34px; border-radius:50%; background:var(--brand); color:#fff; display:grid; place-items:center; font-weight:900; }
+      @media(prefers-color-scheme:dark){ .step-num{ color:#0b1f16; } }
+      .step-pill b{ display:block; font-size:16px; line-height:1.3; }
+      .step-pill span{ color:var(--muted); font-size:13.5px; line-height:1.45; display:block; }
+      .stage-head{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:6px; }
+      .stage-badge{ background:var(--brand); color:#fff; font-size:13px; font-weight:900; padding:4px 10px; border-radius:999px; letter-spacing:.04em; }
+      @media(prefers-color-scheme:dark){ .stage-badge{ color:#0b1f16; } }
+      .edit-field{ margin:16px 0; }
+      .edit-field label{ font-weight:900; display:block; margin-bottom:6px; }
+      .edit-field input[type="text"], .edit-field textarea{ width:100%; padding:11px 13px; border-radius:10px; border:1.5px solid var(--line); background:var(--surface); color:var(--ink); font:inherit; font-size:16px; line-height:1.6; }
+      .edit-field textarea{ min-height:150px; resize:vertical; }
+      .produce-btn{ width:100%; min-height:54px; border:0; border-radius:12px; cursor:pointer; background:var(--accent); color:#fff; font:inherit; font-weight:900; font-size:18px; margin-top:8px; }
+      .doc-box{ border:2px solid var(--brand); border-radius:14px; padding:18px; background:var(--surface2); margin:18px 24px 24px; }
+      .doc-box h4{ margin:0 0 8px; font-size:19px; }
+      .doc-actions{ display:flex; flex-wrap:wrap; gap:10px; margin-top:12px; }
+      .doc-link-btn{ display:inline-flex; align-items:center; min-height:46px; padding:9px 16px; border:0; border-radius:10px; cursor:pointer; background:var(--brand); color:#fff !important; font:inherit; font-weight:900; text-decoration:none; }
+      @media(prefers-color-scheme:dark){ .doc-link-btn{ color:#0b1f16 !important; } }
+      .summary-grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:12px; }
+      .summary-grid div{ background:var(--surface2); border-radius:10px; padding:12px 14px; }
+      .summary-grid b{ display:block; margin-bottom:6px; }
+      .summary-grid ul{ margin:0; padding-left:20px; }
+      /* ---------- stage 3 running + detail ---------- */
+      .run-box{ margin:22px 24px 24px; border:2px solid var(--brand); border-radius:14px; padding:18px 20px; background:var(--surface2); }
+      .run-box h3{ margin:0 0 4px; font-size:21px; }
+      .run-sub{ color:var(--muted); margin:0 0 10px; }
+      .run-steps{ list-style:none; margin:0; padding:0; }
+      .run-steps li{ padding:7px 0; color:var(--muted); display:flex; gap:10px; align-items:center; }
+      .run-steps li .run-ic{ width:24px; height:24px; flex:0 0 24px; border-radius:50%; border:1.5px solid var(--line); display:grid; place-items:center; font-size:13px; font-weight:900; }
+      .run-steps li.active{ color:var(--ink); font-weight:700; }
+      .run-steps li.active .run-ic{ border-color:var(--accent); color:var(--accent); }
+      .run-steps li.done{ color:var(--ink); }
+      .run-steps li.done .run-ic{ background:var(--brand); border-color:var(--brand); color:#fff; }
+      @media(prefers-color-scheme:dark){ .run-steps li.done .run-ic{ color:#0b1f16; } }
+      .big-game{ background:var(--brand-soft); border-radius:12px; padding:14px 16px; margin-bottom:12px; }
+      .big-game span{ display:block; font-size:13px; font-weight:900; color:var(--muted); letter-spacing:.05em; }
+      .big-game strong{ font-family:"Noto Serif TC",serif; font-size:23px; }
+      section.block .lbl{ font-weight:900; color:var(--brand-deep); }
+      @media(prefers-color-scheme:dark){ section.block .lbl{ color:var(--brand); } }
+      @media print{
+        form.panel, .actions, .toast{ display:none !important; }
+        .layout{ grid-template-columns:1fr; }
+        body{ background:#fff; }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="hero">
+      <div class="hero-in">
+        <h1>game setting robot</h1>
+        <p class="lede">給召會兒童、青少年、大專服事者用的三階段企劃工具：先設定條件產生大綱，在大綱階段自由編輯題目、大綱與流程，確認後再產出完整企劃文件，並取得可編輯的文件檔案。</p>
+      </div>
+    </header>
+
+    <div class="wrap">
+      <div class="steps-bar" aria-label="三個階段">
+        <div class="step-pill active" id="pill1"><div class="step-num">1</div><div><b>條件設定</b><span>選對象、主題、人數、場地、時長與風格，條件不變。</span></div></div>
+        <div class="step-pill" id="pill2"><div class="step-num">2</div><div><b>企劃大綱</b><span>先逐卷看生命讀經的中心思想與真理要點，再由要點轉成遊戲機制產生題目、大綱與流程，可直接編輯；「重新產生」會換一組組合。</span></div></div>
+        <div class="step-pill" id="pill3"><div class="step-num">3</div><div><b>企劃文件</b><span>按產出後回到本頁繼續跑動，擴寫大地遊戲名稱、各關規則、經文、道具與分數，跑完下載 Word 檔，自行上傳到自己的 Google 轉成文件編輯。</span></div></div>
+      </div>
+      <div class="layout">
+        <!-- ================= FORM ================= -->
+        <form class="panel" id="ctrl" onsubmit="return false;">
+          <div class="stage-head"><span class="stage-badge">第一階段</span><h2 style="margin:0;">條件設定（企劃條件）</h2></div>
+          <p class="sub">條件設定維持不變。按下方按鈕後，不再直接產生完整企劃，而是先到第二階段產生「企劃大綱」供你編輯。</p>
+
+          <fieldset>
+            <legend>1．對象</legend>
+            <div class="seg" id="segAge">
+              <button type="button" data-v="child" aria-pressed="false">兒童</button>
+              <button type="button" data-v="youth" aria-pressed="true">青少年</button>
+              <button type="button" data-v="college" aria-pressed="false">大專</button>
+            </div>
+          </fieldset>
+
+          <fieldset id="fsBook">
+            <legend>2．聖經書卷（恢復本，全 66 卷・可複選）</legend>
+            <div class="book-summary" aria-live="polite">
+              <div class="book-summary-head"><b id="bookCount">已選 1 卷</b><span class="book-actions"><button type="button" id="btnBookOT">全選舊約 39 卷</button><button type="button" id="btnBookNT">全選新約 27 卷</button><button type="button" id="btnBookClear">清除全部</button></span></div>
+              <div class="book-chips" id="bookChips"></div>
+              <p class="book-empty hidden" id="bookEmpty">尚未勾選任何書卷——請至少勾選一卷，才能產生企劃。</p>
+            </div>
+            <div class="book-grid" id="bookGrid" role="group" aria-label="聖經書卷複選清單"></div>
+            <p class="hint">可一次勾選多卷：不同關卡會分別取自不同書卷的中心思想／真理點，經文任務也會來自不同書卷，企劃更多元；收尾仍匯歸神永遠的經綸與神聖啟示的高峰。點上方標籤的 × 或取消勾選即可隨時增減。</p>
+          </fieldset>
+
+          <fieldset id="fsChar" class="hidden">
+            <legend>2．設計框架（兒童）</legend>
+            <div class="seg" id="segChildMode" style="margin-bottom:10px;">
+              <button type="button" data-v="char" aria-pressed="true">性格三十點</button>
+              <button type="button" data-v="bible" aria-pressed="false">聖經（低難度）</button>
+            </div>
+            <div id="childCharBox">
+              <select id="selChar" aria-label="性格點"></select>
+              <p class="hint">依台灣福音書房《性格三十點》：選一個性格點，遊戲直接操練那個性格。</p>
+            </div>
+            <div id="childBibleBox" class="hidden">
+              <select id="selChildBible" aria-label="兒童聖經選項"></select>
+              <p class="hint">簡單故事＋一句金句，不講深的道理。</p>
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend>3．人數與分組</legend>
+            <div class="grid3">
+              <div><label class="flabel" for="inTotal">總人數</label><input type="number" id="inTotal" min="4" max="600" value="60" /></div>
+              <div><label class="flabel" for="inBoys">弟兄／男生</label><input type="number" id="inBoys" min="0" max="600" placeholder="選填" /></div>
+              <div><label class="flabel" for="inGirls">姊妹／女生</label><input type="number" id="inGirls" min="0" max="600" placeholder="選填" /></div>
+            </div>
+            <label class="flabel" for="selGroupSize" style="margin-top:12px;">每組人數範圍</label>
+            <select id="selGroupSize">
+              <option value="5,8">5–8 人一組（小隊精緻）</option>
+              <option value="8,12" selected>8–12 人一組（標準）</option>
+              <option value="12,15">12–15 人一組（大隊競賽）</option>
+              <option value="15,19">15–19 人一組（大地遊戲模板）</option>
+            </select>
+            <p class="hint" id="scaleHint"></p>
+          </fieldset>
+
+          <fieldset>
+            <legend>4．場地</legend>
+            <div class="seg" id="segVenue">
+              <button type="button" data-v="indoor" aria-pressed="true">室內會所／教室</button>
+              <button type="button" data-v="hall" aria-pressed="false">大禮堂</button>
+              <button type="button" data-v="grass" aria-pressed="false">戶外草地</button>
+              <button type="button" data-v="field" aria-pressed="false">操場</button>
+              <button type="button" data-v="mixed" aria-pressed="false">室內＋戶外混合</button>
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend>5．總時長（含介紹與頒獎，最長 3 小時）</legend>
+            <div class="seg" id="segTime">
+              <button type="button" data-v="30" aria-pressed="false">30 分</button>
+              <button type="button" data-v="60" aria-pressed="false">60 分</button>
+              <button type="button" data-v="90" aria-pressed="true">90 分</button>
+              <button type="button" data-v="120" aria-pressed="false">120 分</button>
+              <button type="button" data-v="150" aria-pressed="false">150 分</button>
+              <button type="button" data-v="180" aria-pressed="false">180 分</button>
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend>6．套組風格</legend>
+            <div class="seg" id="segStyle">
+              <button type="button" data-v="icebreak" aria-pressed="false">破冰<small>輕快・快速認識</small></button>
+              <button type="button" data-v="rpg" aria-pressed="false">RPG<small>劇情・任務・關主</small></button>
+              <button type="button" data-v="compete" aria-pressed="true">團隊競賽<small>積分・預賽決賽</small></button>
+              <button type="button" data-v="coop" aria-pressed="false">合作闖關<small>分站・全員通關</small></button>
+              <button type="button" data-v="random" aria-pressed="false">特殊隨機<small>邏輯內混搭</small></button>
+            </div>
+            <p class="hint" id="rpgHint">選 RPG 時會另外產生完整的 RPG 專屬企劃：世界觀、主線與支線任務、關卡關係圖、NPC 關主台詞稿與關主手冊。</p>
+          </fieldset>
+
+          <button type="button" class="gen-btn" id="btnGen">先看生命讀經重點 → 產生大綱</button>
+          <p class="hint" id="seedHint" style="text-align:center;">按下後先逐卷顯示所選書卷的生命讀經中心思想與真理要點，確認後再由要點產生大綱；之後到第二階段編輯，再按「產出企劃」進入第三階段。</p>
+        </form>
+
+        <!-- ================= OUTPUT ================= -->
+        <div class="panel" id="output">
+          <div class="empty" id="emptyState">
+            <p><strong>第二階段・生命讀經重點與企劃大綱（尚未產生）</strong></p>
+            <p>在左邊（手機上是上方）選好第一階段的條件，按「先看生命讀經重點」，這裡會<strong>先逐卷列出所選書卷的生命讀經重點</strong>：每一卷的中心思想、幾個真理要點與生命讀經出處／篇名。複選多卷時，每卷各列自己的要點。</p>
+            <p>看過要點後，按「依這些真理要點產生企劃大綱」，系統才會把要點轉成遊戲機制，產生可編輯的<strong>題目、遊戲大綱、流程</strong>。按「重新產生大綱」會換一組真理點組合、換遊戲組合與關卡順序，產生一份新的大綱。</p>
+            <p>編輯完成後，按大綱下方的「產出企劃」，才會進入第三階段，產出完整企劃文件與檔案連結。</p>
+          </div>
+          <div id="lifeRoot" class="hidden"></div>
+          <div id="outlineRoot" class="hidden"></div>
+          <div id="finalRoot" class="hidden"></div>
+          <div id="planRoot" class="hidden"></div>
+        </div>
+      </div>
+
+      <footer class="note">三階段流程：條件設定 → 可編輯企劃大綱 → 完整企劃文件。收尾真理只引台灣福音書房書報與水流職事站特會訓練信息的既有發表，不自行解讀。</footer>
+    </div>
+    <div class="toast" id="toast"></div>
+
+<script>
+/* ================= 資料：書卷主題庫（66 卷） ================= */
+var BOOKS = [
+["創世記","神創造人，要人盛裝祂、彰顯祂；人墮落後，神來尋找並應許救贖",["神創造人為盛裝祂","人墮落，神來尋找","應許的種子與救贖的豫表"]],
+["出埃及記","神救贖祂的百姓脫離奴役，並要住在他們中間",["逾越節的羔羊","過紅海脫離奴役","帳幕——神住在人中間"]],
+["利未記","神的子民敬拜與事奉神的路",["獻祭——基督的豫表","祭司的供職","聖別的生活"]],
+["民數記","神子民的編組、行程與爭戰",["點名編組","雲柱火柱的引導","曠野的試煉與爭戰"]],
+["申命記","神的話重述，要人牢記並聽從",["神的話要牢記在心","人生的道路在於聽從","基督是那要來的先知"]],
+["約書亞記","神的子民承受應許之地為業",["過約但河","爭戰得地為業","分地給各支派"]],
+["士師記","以色列人離棄神、受管教又蒙拯救的循環",["士師的拯救","離棄與歸回","各人任意而行的光景"]],
+["路得記","外邦女子因跟隨與揀選，進入基督的家譜",["跟隨與揀選","至近親屬的救贖","波阿斯豫表基督"]],
+["撒母耳記上","從士師時代過渡到君王時代",["禱告得來的孩子","掃羅的失敗","大衛受膏"]],
+["撒母耳記下","大衛的國與神和祂子民所立的約",["大衛作王","神與大衛立約","失敗與悔改"]],
+["列王記上","所羅門建殿與王國的分裂",["所羅門的智慧與聖殿","王國分裂","以利亞的事奉"]],
+["列王記下","列國衰敗，猶大被擄",["以利沙的職事","猶大的敗落","被擄與神的管教"]],
+["歷代志上","神看重敬拜：大衛豫備建殿",["家譜與神的揀選","大衛豫備建殿","敬拜的安排"]],
+["歷代志下","聖殿與君王的興衰復興",["所羅門建殿","列王的興衰","約西亞的復興"]],
+["以斯拉記","從被擄歸回，重建聖殿與神的話",["歸回耶路撒冷","重建祭壇與聖殿","神話語的恢復"]],
+["尼希米記","重建城牆，百姓同心建造",["為城牆哭泣禱告","百姓同心建造","仇敵攪擾與得勝"]],
+["以斯帖記","神在隱藏中保守祂的子民",["末底改與以斯帖","神暗中的看顧","全族得救"]],
+["約伯記","在苦難中認識神自己",["約伯的受苦","朋友的辯論","神的顯現與恢復"]],
+["詩篇","聖徒對神的讚美與情感的流露",["讚美神","患難中的倚靠","對基督的豫言"]],
+["箴言","敬畏耶和華的智慧人生",["敬畏耶和華是智慧的開端","言語的智慧","殷勤與懶惰的對比"]],
+["傳道書","日光之下人生的虛空，與敬畏神的本分",["虛空的虛空","人生的尋求","敬畏神是人的本分"]],
+["雅歌","信徒對基督愛的追求與成熟",["對基督的愛慕","佳偶的追求","愛的成熟"]],
+["以賽亞書","耶和華的救恩與受苦的僕人",["受苦的僕人","以馬內利","新天新地的盼望"]],
+["耶利米書","哀哭的先知與神所應許的新約",["神的審判","新約的應許","先知的受苦"]],
+["耶利米哀歌","廢墟中的哀哭與神信實的盼望",["為耶路撒冷哀哭","神的信實","每早晨都是新的"]],
+["以西結書","神榮耀的異象與生命的恢復",["神榮耀的異象","枯骨復甦","生命水的流出"]],
+["但以理書","異象中神國的得勝與神的掌權",["但以理的立志","異象中的國度","神在人的國中掌權"]],
+["何西阿書","神對祂子民不變的愛",["婚姻的豫表","神的追討與挽回","認識耶和華"]],
+["約珥書","蝗災中的悔改與聖靈澆灌的應許",["蝗蟲的災害","悔改歸向神","聖靈澆灌的應許"]],
+["阿摩司書","神公義的審判與大衛帳幕的重修",["列國的罪","神的公平","大衛倒塌帳幕的重修"]],
+["俄巴底亞書","以東的驕傲與錫安的拯救",["驕傲必敗落","弟兄相殘的罪","錫安的拯救"]],
+["約拿書","神對外邦城邑的憐憫",["約拿逃避","大魚與悔改","尼尼微得救"]],
+["彌迦書","神所要於人的，與伯利恆的應許",["行公義、好憐憫","伯利恆的應許","神的赦免"]],
+["那鴻書","尼尼微的傾覆與平安的佳音",["神的忿怒","尼尼微的結局","報好信傳平安者的腳蹤"]],
+["哈巴谷書","義人必因信得生",["先知的疑問","義人必因信得生","患難中的歡欣"]],
+["西番雅書","耶和華的日子與神在子民中的歡欣",["審判的日子","尋求耶和華","神在祂子民中歡欣歌唱"]],
+["哈該書","催促重建聖殿，這殿後來的榮耀更大",["先建造神的殿","這殿後來的榮耀","神與百姓同在"]],
+["撒迦利亞書","基督與聖殿的異象",["八個異象","大祭司約書亞","被扎的基督"]],
+["瑪拉基書","神與子民的對話與公義日頭的應許",["神的愛","奉獻的教訓","公義日頭的出現"]],
+["馬太福音","基督是國度的王",["君王的家譜與降生","國度憲法——山上寶訓","國度的奧秘與實現"]],
+["馬可福音","基督是神的奴僕、奴僕救主",["殷勤的事奉","十字架的道路","復活與託付"]],
+["路加福音","基督是人子救主，尋找失喪的人",["人性的完全","尋找失喪者","聖靈的能力"]],
+["約翰福音","神成為肉體，作人的生命",["道成肉體","光與生命","主復活後向門徒顯現"]],
+["使徒行傳","復活的基督藉著聖靈擴展",["聖靈降臨","福音的傳揚","保羅的行程與召會的建立"]],
+["羅馬書","神的福音：因信稱義並活在召會生活中",["人的定罪","因信稱義","在基督裡的新生活與召會生活"]],
+["哥林多前書","基督與召會生活的實際問題",["分黨的責備","身體的配搭","愛的超越與復活"]],
+["哥林多後書","新約職事的描繪",["使徒的職事","奉獻的榜樣","在基督裡的誇口"]],
+["加拉太書","基督頂替律法，因信得著子嗣地位",["因信稱義","子嗣的地位","憑靈而行"]],
+["以弗所書","召會是基督的身體，在基督裡同被建造",["在基督裡的福分","身體的建造","基督與召會的大奧秘"]],
+["腓立比書","經歷基督的喜樂生活",["以基督的心為心","喜樂的祕訣","向著標竿直跑"]],
+["歌羅西書","包羅萬有、延展無限的基督是一切",["基督的超越","在祂裡面生根建造","基督是一切，又在一切之內"]],
+["帖撒羅尼迦前書","為著召會生活聖別的信仰與主的再來",["信、望、愛的生活","主的再來","聖別的守望"]],
+["帖撒羅尼迦後書","對主再來的澄清與儆醒等候",["受逼迫中的忍耐","不法者的顯露","儆醒等候"]],
+["提摩太前書","神對召會的經綸與敬虔的奧秘",["敬虔的奧秘","召會的秩序","執事與長老的資格"]],
+["提摩太後書","在敗落中持守真理、跑盡當跑的路",["剛強壯膽","神的話不能被捆綁","跑盡當跑的路"]],
+["提多書","召會的秩序與信徒的善行",["長老的設立","各年齡層的教導","重生的洗滌"]],
+["腓利門書","在主裡弟兄相待的新造關係",["為阿尼西母代求","在愛裡的接納","新造裡的弟兄關係"]],
+["希伯來書","超越的基督與更美的約",["更美的啟示","大祭司基督","信心的見證人"]],
+["雅各書","實際的敬虔生活",["言語的勒住","信心與行為","禱告的大能"]],
+["彼得前書","受苦中的活潑盼望",["活潑的盼望","聖潔的國度","為義受苦"]],
+["彼得後書","神聖的供應與儆醒",["寶貴的應許","假教師的警告","儆望主的日子"]],
+["約翰一書","神聖生命的交通：神是光、神是愛",["神是光","神是愛","勝過世界"]],
+["約翰二書","在真理與愛中行",["愛與真理","防備異端","在真理中行事"]],
+["約翰三書","在真理中接待並為真理同工",["該猶的接待","丟特腓的警告","為真理同工"]],
+["猶大書","為從前一次交付聖徒的信仰竭力爭辯",["儆醒防備","假教師的結局","保守自己在神的愛中"]],
+["啟示錄","耶穌基督的啟示，終極完成於新耶路撒冷",["七召會","羔羊開印","新耶路撒冷——神經綸的終極完成"]]
+];
+var BOOK_MAP = {}; BOOKS.forEach(function(b){ BOOK_MAP[b[0]] = { theme:b[1], points:b[2] }; });
+/* 生命讀經出處：每卷的中心思想與真理要點照該卷生命讀經既有發表摘列，不自行解讀。
+   出處篇名一律標為該卷《生命讀經》（李常受著，台灣福音書房／水流職事站），不另編造篇次或頁碼。 */
+function lifeSource(bookName){ return "李常受《" + bookName + "生命讀經》，台灣福音書房／水流職事站"; }
+function lifeSourceNote(bookName){ return "出處／篇名：" + lifeSource(bookName) + "。上方中心思想與真理要點照該卷生命讀經的既有綱要摘列，服事者使用前請先讀原文對照，不在此自行解讀或增添。"; }
+/* 真理要點 → 遊戲機制的轉化模板（輪替使用，重新產生時會換一組對應） */
+var MECH_TEMPLATES = [
+  "尋寶／找線索：把這個要點做成線索物，隊伍讀經文卡後在本站找出對應的線索物才過關",
+  "問答／配對：把這個要點做成題目卡與答案卡，全隊配對正確並說出經文出處才過關",
+  "接力／傳遞：把這個要點寫在任務物上，全隊依序傳遞送達，途中齊唸該要點的金句",
+  "建造／拼組：把這個要點拆成拼圖或建造材料，全隊分工拼回完整圖像，象徵身體的配搭",
+  "彙報／分享：全隊把這個要點彙整成一分鐘彙報，輪流發言、人人開口，並指出經文依據",
+  "巡禮／跑站：把這個要點設為一站，隊伍到站齊讀經文、答關主一問，蓋印後往下一站"
+];
+/* 重新產生用的組合輪替狀態：每按一次「重新產生大綱」就 +1，題目／要點組合／遊戲組合／關卡順序跟著換 */
+var regenCount = 0;
+var lastPickedIds = [];
+
+/* ================= 資料：性格三十點 ================= */
+var CHARS = [
+["真","說話做事都真實，不假裝、不作假。","上課誠實回答、玩遊戲不耍賴，就是「真」。"],
+["準","做事準確、守時，做什麼都對得準準的。","約好三點集合，三點前到，就是「準」。"],
+["緊","把握時間，做事不拖拖拉拉、不鬆散。","回家先完成功課再玩，就是「緊」。"],
+["勤","主動做事、不偷懶，手腳勤快。","看到垃圾主動撿起來，就是「勤」。"],
+["大","心量大，能包容別人，不記小仇。","同學不小心撞到你，你不生氣，就是「大」。"],
+["細","注意小地方，做事仔細不馬虎。","摺紙、排隊都注意到小細節，就是「細」。"],
+["穩","遇事不慌不忙，站得穩、坐得穩。","輪到你上台也不緊張亂跑，就是「穩」。"],
+["忍","遇到不舒服、不開心，也能忍耐不發脾氣。","排隊等很久也不吵鬧，就是「忍」。"],
+["深","思想有深度，不浮浮淺淺。","聽故事能想一想背後的道理，就是「深」。"],
+["純","心思單純，沒有詭詐、不耍心機。","對人誠懇、表裡一致，就是「純」。"],
+["正","行事正直，不偏不倚、不偏心。","當裁判對每一隊都一樣公平，就是「正」。"],
+["靜","安靜不浮躁，能專心聽人說話。","聽故事時安靜坐好，就是「靜」。"],
+["專","專心做一件事，不東張西望。","拼圖拼到底、中間不分心，就是「專」。"],
+["公","公平對待每一個人，不偏袒。","分點心每個人一樣多，就是「公」。"],
+["敞","心裡敞開，樂意跟人分享交通。","願意把心裡的話告訴輔導，就是「敞」。"],
+["親","對人親切、有同情心。","看到同學跌倒先去關心他，就是「親」。"],
+["熱","熱心助人，積極主動、有熱情。","主動幫忙搬椅子、排桌子，就是「熱」。"],
+["就","樂意就近人、配合人，不孤僻。","新同學來了，主動邀他一起玩，就是「就」。"],
+["剛","意志剛強，不輕易放棄。","拼圖很難也堅持拼完，就是「剛」。"],
+["柔","態度柔和，說話不粗暴。","提醒同學時輕聲細語，就是「柔」。"],
+["順","順從帶領，樂意受教、聽話。","輔導說集合就馬上集合，就是「順」。"],
+["苦","甘心吃苦，不怕辛苦、不挑輕鬆的。","打掃時挑最髒的地方掃，就是「苦」。"],
+["低","謙卑低微，不自高自大。","贏了也不驕傲、輸了也不生氣，就是「低」。"],
+["貧","靈裡貧窮，知道自己需要主、需要學習。","覺得自己還有很多不懂，願意學，就是「貧」。"],
+["恆","持之以恆，做事有始有終。","每天讀一句金句，堅持一個月，就是「恆」。"],
+["難","不怕困難，遇到難題迎難而上。","題目很難也先自己想辦法，就是「難」。"],
+["壓","受壓也不退縮，能承擔責任。","當小隊長扛起責任不逃避，就是「壓」。"],
+["明","心裡明亮，懂得分辨對錯。","知道什麼該做、什麼不該做，就是「明」。"],
+["厚","待人寬厚，不計較小事。","別人忘了還你東西，你也不計較，就是「厚」。"],
+["重","穩重莊重，舉止有分量、不輕浮。","在會中安靜端正、不隨便嬉鬧，就是「重」。"]
+];
+var CHAR_MAP = {}; CHARS.forEach(function(c){ CHAR_MAP[c[0]] = { def:c[1], scene:c[2] }; });
+
+/* ================= 資料：兒童低難度聖經選項 ================= */
+var CHILD_BIBLE = [
+["挪亞方舟（創世記）","挪亞與神同行","挪亞聽神的話造方舟，動物一對一對進方舟，大水來時全家都得救。"],
+["大衛勝歌利亞（撒母耳記上）","倚靠耶和華，必能得勝","少年大衛不靠刀槍，靠耶和華的名，用一顆石子打敗巨人歌利亞。"],
+["約拿與大魚（約拿書）","神愛世人，連尼尼微城的人也愛","約拿被大魚吞了三天，吐出來後去傳話，尼尼微全城的人都悔改了。"],
+["五餅二魚（約翰福音六章）","把所有的獻給主，主能叫眾人吃飽","小孩子獻上五餅二魚，主耶穌祝謝了分給五千人，大家都吃飽了。"],
+["好撒瑪利亞人（路加福音十章）","愛鄰舍如同自己","一個人受傷倒在路邊，撒瑪利亞人停下來，包紮他、照顧他。"],
+["浪子回頭（路加福音十五章）","父親天天等候浪子回家","小兒子離家又回來，父親遠遠看見就跑去抱他——用迎接的宴席歡迎他回家。"],
+["但以理與獅子坑（但以理書）","但以理天天禱告，一點也不害怕","但以理照常一天三次禱告，被丟進獅子坑，神差天使封住獅子的口。"],
+["耶穌的誕生（路加福音二章）","這是大喜的信息，是關乎萬民的","天使向牧羊人報喜訊：救主基督在伯利恆降生了。"]
+];
+var CHILD_BIBLE_MAP = {}; CHILD_BIBLE.forEach(function(c){ CHILD_BIBLE_MAP[c[0]] = { verse:c[1], story:c[2] }; });
+
+/* ================= 資料：遊戲庫（12 個範例遊戲） ================= */
+/* venues: indoor 室內 / hall 大禮堂 / grass 草地 / field 操場 / mixed 混合 */
+/* styles: ice 破冰 / rpg RPG / comp 競賽 / coop 合作 */
+var GAMES = [
+{ id:"C01", name:"準點分類大作戰", age:"child", themeType:"char", theme:"準", styles:["comp","coop"], venues:["indoor","hall"], minutes:20,
+  purpose:"操練「準」：在時間壓力下仍然把每張卡放對位置、準時完成。",
+  props:["圖卡 60 張（動物／食物／文具三類）","分類箱 3 個","計時器","哨子"],
+  rules:"每隊排成一列，隊員輪流拿一張圖卡走到分類箱前放入正確的箱子，走回隊尾換下一位。全程用走的、不跑；放錯不當場改，由裁判最後核對。",
+  steps:["主持人示範一張正確、一張錯誤的放法","每隊同時開始，計時 8 分鐘","時間到停手，裁判逐箱核對","統計正確數與錯誤數，公佈成績"],
+  script:"「今天我們要操練性格『準』：準，就是做事準確、守時。等一下每一隊要把圖卡放進正確的箱子，放得快還要放得對——快而不準，不算贏；準時完成、又幾乎全對，才是今天的冠軍！」",
+  scoring:"正確 1 張 10 分，錯誤 1 張扣 5 分；8 分鐘內全數放完再加 20 分。",
+  boundary:"男生隊、女生隊分開排隊、分開計分，平行進行；男女之間不接觸、不配對（同性別組內不在此限）。",
+  variation:"進階版：加入 10 張『干擾卡』（看似像卻屬於另一類），操練更細的準確。" },
+{ id:"C02", name:"勤勞小蜜蜂採蜜站", age:"child", themeType:"char", theme:"勤", styles:["ice","comp","coop"], venues:["grass","field","indoor","hall","mixed"], minutes:25,
+  purpose:"操練「勤」：主動、不偷懶，在時間內盡量多採集、多出力。",
+  props:["紙花 100 朵（或彩色球）","長柄夾每隊 2 支","蜂巢箱每隊 1 個","計時器"],
+  rules:"紙花散佈在場地內，隊員輪流用長柄夾夾起一朵花放進本隊蜂巢箱，一次一朵、夾了就走回來換人。不可用手直接抓花，不可推擠。",
+  steps:["主持人說明採蜜範圍與安全界線","計時 10 分鐘，各隊同時採蜜","時間到回集合點，清點每隊花數","表揚採得最多與最主動的隊員"],
+  script:"「小蜜蜂最勤勞，天一亮就出門採蜜。今天我們操練性格『勤』：主動做事、不偷懶。記得，一次夾一朵、慢慢夾穩——勤勞不是亂衝，是不停地、主動地做！」",
+  scoring:"每朵花 5 分；全隊每位隊員都至少採到 3 朵，再加團隊勤勞獎 30 分。",
+  boundary:"男生隊、女生隊各有自己的採蜜區與蜂巢箱，區域分開、不交叉；男女之間無接觸（同性別組內不在此限）。",
+  variation:"下雨版改在室內：紙花改貼在牆面低處與桌邊，範圍縮小、時間縮短為 8 分鐘。" },
+{ id:"C03", name:"穩塔大師疊疊樂", age:"child", themeType:"char", theme:"穩", styles:["coop","comp"], venues:["indoor","hall"], minutes:20,
+  purpose:"操練「穩」：輪流出手、動作放穩，塔倒了不慌張、重來就好。",
+  props:["紙杯或積木每隊 30 個","平坦桌面每隊 1 張","計時器"],
+  rules:"隊員依序輪流，每人一次只能放一個杯子，全隊合作疊高塔。塔倒塌可以重疊，但計時不停；除了放杯子的那隻手，不可扶塔。",
+  steps:["每隊先用 2 分鐘討論疊法與順序","計時 10 分鐘開始疊塔","時間到量高度（以杯數計）","分享：塔倒的時候，你們怎麼穩住心情重來？"],
+  script:"「性格『穩』，就是遇事不慌、站得穩。今天疊塔，手要穩、心也要穩。塔倒了怎麼辦？不吵架、不怪人，深呼吸、重新來——這就是穩！」",
+  scoring:"塔高每層 10 分；全程沒有爭吵、倒塌後 30 秒內重新開始，加穩定獎 20 分。",
+  boundary:"每隊獨立一張桌子進行，男生隊、女生隊分桌；男女之間不接觸（同性別組內不在此限）。",
+  variation:"挑戰版：改用筷子夾積木疊塔，難度提高，適合高年級。" },
+{ id:"C04", name:"細心偵探事務所", age:"child", themeType:"char", theme:"細", styles:["coop","ice"], venues:["indoor","hall","mixed"], minutes:20,
+  purpose:"操練「細」：仔細觀察小地方，在場地中找出藏好的小物與不同之處。",
+  props:["偵探任務卡每隊 1 張","藏好的小物 10 件（貼紙、鈴鐺、色紙星星等）","鉛筆"],
+  rules:"每隊拿一張任務卡，上面列出 10 件藏在場地裡的小物。各隊在自己的區域內尋找，找到就在卡上打勾，不可移動或藏匿別隊的小物。",
+  steps:["主持人先讓大家看一遍小物的樣子","計時 12 分鐘，各隊出發尋找","時間到集合核對，找到一件報一件","頒給找得最齊、也最安靜仔細的隊伍"],
+  script:"「偵探最重要的性格就是『細』：注意到別人沒注意到的小地方。今天場地裡藏了 10 樣東西，走路要慢、眼睛要細——誰最細心，誰就是今天的大偵探！」",
+  scoring:"找到 1 件 10 分；全程保持安靜不奔跑，加細心獎 20 分。",
+  boundary:"男生隊、女生隊分區尋找、區域不重疊；只找物品、不追逐、不碰觸他人。",
+  variation:"簡易版：小物改為大張圖卡並減少為 6 件，適合低年級與時間較短的場次。" },
+
+{ id:"Y01", name:"光與生命尋寶闖關", age:"youth", themeType:"book", theme:"約翰福音", styles:["coop","rpg"], venues:["mixed","indoor","grass"], minutes:40,
+  purpose:"經歷約翰福音的中心：主是光、是生命。每一站用一段經文作線索，邊找邊讀，讓真理點變成腳下的路。",
+  props:["經文線索卡 5 套","關卡牌 5 張","任務地圖每隊 1 張","印章或貼紙"],
+  rules:"小隊依地圖順序到各站，每站讀出該站經文、回答關主一個問題，答對蓋章並領取下一站線索。五站全蓋滿回到終點。",
+  steps:["發下地圖與第一張線索卡","各隊錯開 3 分鐘依序出發","每站：讀經文→答題→蓋章→領線索","全隊回終點後，主持人帶全場回顧五段經文"],
+  script:"「約翰福音告訴我們：主耶穌是世界的光、是人的生命。今天你們要沿著五段經文走完一趟尋寶——每找到一站，就多認識祂一點。記得，線索都在經文裡，讀仔細了再出發！」",
+  scoring:"每站蓋章 20 分；最先全數完成加 30 分；能背出任一站金句再加 10 分。",
+  boundary:"弟兄隊、姊妹隊分開出發、路線分開或錯時進行；關主須與所服務小隊同性別；男女之間零肢體接觸。",
+  variation:"大型版：五站各設兩位關主平行驗證，避免排隊；線索卡改為 A／B 兩套路線交錯使用。" },
+{ id:"Y02", name:"福音大道托盤接力賽", age:"youth", themeType:"book", theme:"羅馬書", styles:["comp"], venues:["field","hall","grass"], minutes:30,
+  purpose:"用接力賽經歷羅馬書的福音邏輯：從定罪、稱義到召會生活，一棒接一棒把福音傳下去。",
+  props:["托盤每隊 1 個","福音詞卡 24 張（罪、恩典、信、稱義、聖靈、身體…）","接力標記線","計時器"],
+  rules:"隊員輪流把一張詞卡放在托盤上，端著托盤走到對面分類柱，把詞卡貼到正確的福音階段欄（定罪／稱義／成聖／召會生活），再端空托盤走回來交給下一位。托盤在起點交給下一位（同性別組內交接）。",
+  steps:["主持人用 3 分鐘講清四個福音階段","各隊同時開始接力，計時 15 分鐘","裁判核對分類正確數","錯最多的詞卡由主持人現場講解一次"],
+  script:"「羅馬書是神福音的完整說明：人人都犯了罪，神卻因信稱我們為義，最後把我們帶進召會生活。今天這條福音大道，要靠你們一棒一棒把它鋪完——托盤要穩、分類要準！」",
+  scoring:"分類正確 1 張 10 分，錯誤扣 5 分；全隊完成接力加 20 分。",
+  boundary:"弟兄隊、姊妹隊各用一條跑道平行競賽；男女之間零肢體接觸，同性別組內不在此限；不拉扯、不推擠。",
+  variation:"進階版：詞卡改為經文出處卡（章節），要貼對階段還要唸出經文。" },
+{ id:"Y03", name:"創造七日拼圖戰", age:"youth", themeType:"book", theme:"創世記", styles:["comp","coop"], venues:["indoor","hall"], minutes:25,
+  purpose:"重溫創世記第一章神創造的次序：神說有，就有；祂看著一切所造的都甚好。",
+  props:["七日創造拼圖每隊 1 套（7 大片＋標籤）","參考經文卡","計時器"],
+  rules:"每隊拿到打散的七日拼圖與標籤，要在時間內按創世記一章的次序拼完並貼對標籤。只能查自己隊的參考經文卡，不可偷看別隊。",
+  steps:["每隊先讀一遍創世記一章（3 分鐘）","計時 12 分鐘開始拼圖","完成隊伍舉手，裁判驗證次序","主持人帶大家齊讀『神看著一切所造的都甚好』"],
+  script:"「創世記一開頭就說：起初神創造諸天與地。神造萬物有次序、有目的——今天你們要把七天的創造重新拼回來。拼的不只是圖，是記住神做事的次序！」",
+  scoring:"拼圖完成 50 分，標籤全對加 30 分；每提前 1 分鐘完成加 5 分（上限 20 分）。",
+  boundary:"每隊獨立桌面作業，弟兄隊、姊妹隊分桌分區；男女之間零肢體接觸。",
+  variation:"加難版：拼圖混入 3 片『混亂片』（不屬於七日創造），要挑出來才算完成。" },
+{ id:"Y04", name:"喜樂問答擂台", age:"youth", themeType:"book", theme:"腓立比書", styles:["ice","comp"], venues:["indoor","hall"], minutes:20,
+  purpose:"以腓立比書的喜樂為主題破冰：靠主常常喜樂，問答之間彼此認識、彼此激勵。",
+  props:["題目卡 30 張（腓立比書經文＋生活題）","搶答鈴或拍桌牌","計分板"],
+  rules:"主持人唸題，各隊派一位代表搶答，答對得分並可指定下一題由哪一隊先答。代表每題換人，人人都要上場至少一次。",
+  steps:["說明搶答與換人規則","進行 12 題問答","中場穿插一題『喜樂見證題』：分享一件最近靠主喜樂的小事","統計總分，公佈擂台主"],
+  script:"「保羅在監獄裡寫腓立比書，卻滿了喜樂，還勸我們要靠主常常喜樂。今天這個擂台，輸贏不重要——重要的是我們一起記住：喜樂不是看環境，是靠主！」",
+  scoring:"答對 1 題 10 分；見證題分享完整加 15 分；全隊每人都上場過加 20 分。",
+  boundary:"弟兄隊、姊妹隊分開列席、各自搶答計分；搶答用鈴或牌，不推擠、不接觸。",
+  variation:"福音版：題目改為一半福音問答（一神兩性三一…），適合邀請福音朋友的場次。" },
+
+{ id:"U01", name:"七召會巡禮", age:"college", themeType:"book", theme:"啟示錄", styles:["rpg","coop"], venues:["mixed","indoor","hall"], minutes:45,
+  purpose:"走訪啟示錄二至三章七個召會：每站讀主對該召會的話，找出『得勝』的關鍵，帶著印記回到終點。",
+  props:["七站關卡牌","各召會經文卡 7 套","得勝印記貼紙","巡禮護照每隊 1 本"],
+  rules:"小隊依護照順序巡訪七站，每站讀經文卡、回答關主的『得勝之問』，答對得一枚印記。七枚集滿回終點參加終章彙報。",
+  steps:["發巡禮護照，說明七站順序不可跳站","各隊錯時出發巡訪","每站：讀經→答題→蓋印記","終點彙報：每隊選一個召會，說出主對它的稱許或警告"],
+  script:"「啟示錄裡，主耶穌親自對七個召會說話：有稱許、有警告，也有對得勝者的應許。今天你們要親自走一趟七召會——不是觀光，是聽主今天對我們說什麼。」",
+  scoring:"每站印記 15 分；彙報清楚有經文依據加 25 分；全程準時回終點加 10 分。",
+  boundary:"弟兄隊、姊妹隊分開巡訪，站與站之間保持距離依序進行；關主須與所服務小隊同性別；男女之間零肢體接觸。",
+  variation:"縮小版：只取以弗所、非拉鐵非、老底嘉三站，時間減半，適合 60 分鐘套組。" },
+{ id:"U02", name:"身體建造總動員", age:"college", themeType:"book", theme:"以弗所書", styles:["coop"], venues:["hall","indoor"], minutes:35,
+  purpose:"經歷以弗所書的身體建造：每一塊拼圖都是肢體，缺一塊，圖就不完整。",
+  props:["大型主題拼圖（拆成與隊數相同的大片）","經文標籤","底板一面"],
+  rules:"每隊負責拼圖的一大片，先在自己桌上完成，再依序把大片送到中央底板拼合。每片在底板邊交接。全體拼完才算通關。",
+  steps:["各隊領取自己那一片與經文標籤","計時 15 分鐘完成各片","依序上前拼合中央大圖","主持人帶讀以弗所書四章 16 節，點出『全身連絡得合式』"],
+  script:"「以弗所書說，召會是基督的身體，每個肢體都有功用。今天這幅大圖，沒有一隊能單獨完成——你的那一片不來，全圖就缺一角。這就是建造：人人有分，彼此需要。」",
+  scoring:"合作制不排名：全體在時間內完成，全員得建造獎分 100 分；各片標籤全對再加 20 分。",
+  boundary:"各隊在自己桌區作業，弟兄隊、姊妹隊分區；拼合時一次一隊上前，其他隊伍在座位等候；男女之間零肢體接觸。",
+  variation:"競賽版：改為兩幅圖平行，弟兄陣營、姊妹陣營各拼一幅，比完成時間與正確率。" },
+{ id:"U03", name:"宣教路線大競賽", age:"college", themeType:"book", theme:"使徒行傳", styles:["comp","rpg"], venues:["grass","field","mixed"], minutes:40,
+  purpose:"沿著保羅的宣教行程跑站：從安提阿到羅馬，每一站一個召會、一個事件，把使徒行傳走一遍。",
+  props:["行程站牌 6 張（安提阿、腓立比、哥林多、以弗所、耶路撒冷、羅馬）","行程卡每隊 1 套","事件問答卡","計時器"],
+  rules:"各隊依行程卡順序到站，每站回答該站事件問題，答對得一枚行程戳。不可跳站；走錯站要回上一站重領線索。",
+  steps:["發行程卡，講解保羅三次出外佈道的路線","各隊錯時出發","每站答題蓋戳","集滿六戳回終點，按時間與正確率排名"],
+  script:"「使徒行傳是福音擴展的歷史：聖靈降臨，門徒從耶路撒冷一路傳到羅馬。今天你們要親自走保羅走過的路——每一站，都是一個真實發生過的故事。」",
+  scoring:"每站戳記 15 分；答題一次答對加 5 分；最先集滿且全對的隊伍加 30 分。",
+  boundary:"弟兄隊、姊妹隊分開路線或錯時出發，各站保持間距排隊；全程步行不奔跑推擠；男女之間零肢體接觸。",
+  variation:"室內版：六站改設於大禮堂四周，行程卡改為室內地圖，時間縮為 30 分鐘。" },
+{ id:"U04", name:"信心名人堂配對賽", age:"college", themeType:"book", theme:"希伯來書", styles:["ice","coop"], venues:["indoor","hall"], minutes:25,
+  purpose:"認識希伯來書十一章信心的見證人：把人物、事蹟與『因著信』的關鍵配對起來。",
+  props:["人物卡 16 張","事蹟卡 16 張","信心關鍵句卡 16 張","配對板"],
+  rules:"每隊拿到三套打散的卡，要把同一位見證人的人物、事蹟、關鍵句配成一組，貼上配對板。全隊分工查經文卡驗證，不可憑印象亂配。",
+  steps:["主持人先導讀希伯來書十一章的結構","計時 15 分鐘配對","裁判逐組核對，錯的當場翻經文訂正","每隊選一位見證人，分享一句最受激勵的話"],
+  script:"「希伯來書十一章是一座信心名人堂：亞伯拉罕、摩西、喇合……他們都因著信，做了不平凡的選擇。今天我們把他們一一請回來，看看信心長什麼樣子。」",
+  scoring:"配對正確一組 10 分；分享具體且扣緊經文加 15 分；全隊參與查證加 10 分。",
+  boundary:"各隊獨立桌區作業，弟兄隊、姊妹隊分桌；男女之間零肢體接觸。",
+  variation:"破冰版：加入『我的信心小事』分享卡，配對完成後每人寫一件自己因信做的小事貼上板。" }
+];
+</script>
+
+<script>
+/* ================= 工具與狀態 ================= */
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+function clamp(v,a,b){ return Math.max(a, Math.min(b, v)); }
+function shuffle(a){ a=a.slice(); for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
+function fmtClock(min){ var h=Math.floor(min/60), m=min%60; return (h<10?"0":"")+h+":"+(m<10?"0":"")+m; }
+function toast(msg){ var t=$("toast"); t.textContent=msg; t.classList.add("show"); setTimeout(function(){ t.classList.remove("show"); },2200); }
+
+var VENUE_LABEL = { indoor:"室內會所／教室", hall:"大禮堂", grass:"戶外草地", field:"操場", mixed:"室內＋戶外混合" };
+var AGE_LABEL = { child:"兒童", youth:"青少年", college:"大專" };
+var STYLE_LABEL = { icebreak:"破冰", rpg:"RPG", compete:"團隊競賽", coop:"合作闖關", random:"特殊隨機" };
+
+var state = { age:"youth", venue:"indoor", time:90, style:"compete", childMode:"char" };
+
+function segInit(id, key, cb){
+  var seg = $(id);
+  seg.addEventListener("click", function(e){
+    var btn = e.target.closest("button"); if(!btn) return;
+    state[key] = btn.getAttribute("data-v");
+    seg.querySelectorAll("button").forEach(function(b){ b.setAttribute("aria-pressed", b===btn ? "true":"false"); });
+    if(cb) cb(state[key]);
+  });
+}
+function segSet(id, key, val){
+  state[key]=val;
+  $(id).querySelectorAll("button").forEach(function(b){ b.setAttribute("aria-pressed", b.getAttribute("data-v")===String(val)?"true":"false"); });
+}
+
+/* 書卷複選（青少年／大專）／性格／兒童聖經下拉 */
+var selectedBooks = ["約翰福音"];
+function selectedBooksOrdered(){
+  return BOOKS.map(function(b){ return b[0]; }).filter(function(n){ return selectedBooks.indexOf(n)>=0; });
+}
+function updateBookSummary(){
+  var ordered = selectedBooksOrdered();
+  var cnt = $("bookCount"); if(cnt) cnt.textContent = ordered.length ? ("已選 " + ordered.length + " 卷：" + ordered.join("、")) : "已選 0 卷";
+  var chips = $("bookChips");
+  if(chips){
+    chips.innerHTML = ordered.map(function(n){
+      return '<span class="book-chip">' + esc(n) + '<button type="button" data-remove-book="' + esc(n) + '" aria-label="移除' + esc(n) + '">×</button></span>';
+    }).join("");
+    chips.querySelectorAll("button[data-remove-book]").forEach(function(btn){
+      btn.addEventListener("click", function(){
+        var n = btn.getAttribute("data-remove-book");
+        selectedBooks = selectedBooks.filter(function(x){ return x!==n; });
+        var cb = $("bookGrid") ? $("bookGrid").querySelector('input[value="' + n + '"]') : null;
+        if(cb) cb.checked = false;
+        updateBookSummary();
+      });
+    });
+  }
+  var emp = $("bookEmpty"); if(emp) emp.classList.toggle("hidden", ordered.length>0);
+}
+(function(){
+  var grid=$("bookGrid");
+  if(grid){
+    BOOKS.forEach(function(b){
+      var lab=document.createElement("label"); lab.className="book-item";
+      var cb=document.createElement("input"); cb.type="checkbox"; cb.value=b[0]; cb.checked = selectedBooks.indexOf(b[0])>=0;
+      cb.setAttribute("aria-label", b[0]);
+      cb.addEventListener("change", function(){
+        if(cb.checked){ if(selectedBooks.indexOf(cb.value)<0) selectedBooks.push(cb.value); }
+        else { selectedBooks = selectedBooks.filter(function(x){ return x!==cb.value; }); }
+        updateBookSummary();
+      });
+      lab.appendChild(cb);
+      var sp=document.createElement("span"); sp.textContent=b[0]; lab.appendChild(sp);
+      grid.appendChild(lab);
+    });
+    var btnOT=$("btnBookOT"), btnNT=$("btnBookNT"), btnClear=$("btnBookClear");
+    function selectTestament(names){
+      names.forEach(function(n){ if(selectedBooks.indexOf(n)<0) selectedBooks.push(n); });
+      grid.querySelectorAll('input[type="checkbox"]').forEach(function(cb){ if(names.indexOf(cb.value)>=0) cb.checked=true; });
+      updateBookSummary();
+    }
+    if(btnOT) btnOT.addEventListener("click", function(){
+      selectTestament(BOOKS.slice(0,39).map(function(b){ return b[0]; }));
+    });
+    if(btnNT) btnNT.addEventListener("click", function(){
+      selectTestament(BOOKS.slice(39).map(function(b){ return b[0]; }));
+    });
+    if(btnClear) btnClear.addEventListener("click", function(){
+      selectedBooks = [];
+      grid.querySelectorAll('input[type="checkbox"]').forEach(function(cb){ cb.checked=false; });
+      updateBookSummary();
+    });
+    updateBookSummary();
+  }
+  var sc=$("selChar"); CHARS.forEach(function(c,i){ var o=document.createElement("option"); o.value=c[0]; o.textContent="第"+(i+1)+"點："+c[0]; sc.appendChild(o); });
+  sc.value="準";
+  var scb=$("selChildBible"); CHILD_BIBLE.forEach(function(c){ var o=document.createElement("option"); o.value=c[0]; o.textContent=c[0]; scb.appendChild(o); });
+})();
+
+segInit("segAge","age",function(v){
+  var isChild = v==="child";
+  $("fsBook").classList.toggle("hidden", isChild);
+  $("fsChar").classList.toggle("hidden", !isChild);
+  /* 定案：兒童只用合作闖關，其餘風格不顯示 */
+  $("segStyle").querySelectorAll("button").forEach(function(b){
+    var isCoop = b.getAttribute("data-v")==="coop";
+    b.classList.toggle("hidden", isChild && !isCoop);
+  });
+  if(isChild) segSet("segStyle","style","coop");
+  $("rpgHint").classList.toggle("hidden", isChild);
+});
+segInit("segChildMode","childMode",function(v){
+  $("childCharBox").classList.toggle("hidden", v!=="char");
+  $("childBibleBox").classList.toggle("hidden", v!=="bible");
+});
+segInit("segVenue","venue");
+segInit("segTime","time",function(v){ state.time=parseInt(v,10); });
+segInit("segStyle","style");
+
+function updateScaleHint(){
+  var n=parseInt($("inTotal").value,10)||0;
+  var s = n<=0 ? "" : n<=20 ? "規模判定：小型（20 人以下）" : n<=60 ? "規模判定：中型（21–60 人）" : n<100 ? "規模判定：大型（61 人以上）——61–99 人用大型縮小版" : "規模判定：大型（100 人以上）——可開分站平行，男女各區同時進行";
+  $("scaleHint").textContent = s + "。分組原則：先分弟兄／姊妹（男生／女生）兩大陣營，再在同性別內分小隊，永不混組。";
+}
+$("inTotal").addEventListener("input", updateScaleHint); updateScaleHint();
+
+/* ================= 分組計算 ================= */
+function splitGroups(n, lo, hi){
+  if(n<=0) return [];
+  var mid=(lo+hi)/2, count=Math.max(1, Math.round(n/mid));
+  var base=Math.floor(n/count), rem=n%count, out=[];
+  for(var i=0;i<count;i++) out.push(base + (i<rem?1:0));
+  return out;
+}
+function groupingInfo(){
+  var total=parseInt($("inTotal").value,10)||0;
+  var boys=parseInt($("inBoys").value,10), girls=parseInt($("inGirls").value,10);
+  var parts=$("selGroupSize").value.split(","), lo=parseInt(parts[0],10), hi=parseInt(parts[1],10);
+  var hasSplit = !isNaN(boys) && !isNaN(girls) && (boys+girls)>0;
+  var effTotal = hasSplit ? boys+girls : total;
+  var scale = effTotal<=20 ? "small" : effTotal<=60 ? "medium" : "large";
+  var res = { total:effTotal, scale:scale, lo:lo, hi:hi, hasSplit:hasSplit, note:"" };
+  if(hasSplit){
+    res.boys = splitGroups(boys, lo, hi); res.girls = splitGroups(girls, lo, hi);
+    if(boys+girls!==total && total>0) res.note="（弟兄＋姊妹人數與總人數不一致，分組以 "+(boys+girls)+" 人計）";
+  } else {
+    res.all = splitGroups(effTotal, lo, hi);
+  }
+  return res;
+}
+
+/* ================= 遊戲挑選 ================= */
+function venueMatch(g, venue){ return venue==="mixed" || g.venues.indexOf(venue)>=0 || g.venues.indexOf("mixed")>=0; }
+function pickGames(age, venue, styleKey, themeName, count){
+  var pool = GAMES.filter(function(g){ return g.age===age; });
+  if(age==="child") pool = pool.filter(function(g){ return g.styles.indexOf("coop")>=0; }); /* 兒童只用闖關型 */
+  var styleTag = { icebreak:"ice", compete:"comp", coop:"coop", rpg:"rpg" }[styleKey];
+  var themeList = Array.isArray(themeName) ? themeName : (themeName ? [themeName] : []);
+  /* 隨機權重拉高（原為 1.5，會被主題／風格加分壓住，導致每次都選到同一批遊戲）：
+     改為 0–9 的隨機分，讓每次產生／重新產生的遊戲組合真的不同，同時仍保留主題、風格、場地的傾向加分。 */
+  var scored = shuffle(pool).map(function(g){
+    var s = Math.random()*9;
+    if(themeList.indexOf(g.theme)>=0) s+=3;
+    if(styleTag && g.styles.indexOf(styleTag)>=0) s+=2;
+    if(venueMatch(g, venue)) s+=1.5;
+    return { g:g, s:s };
+  }).sort(function(a,b){ return b.s-a.s; });
+  var picked = scored.slice(0, count).map(function(x){ return x.g; });
+  var i=0;
+  while(picked.length<count && pool.length){ picked.push(pool[i%pool.length]); i++; }
+  /* 若這次選到的遊戲與上次完全相同且順序也相同，強制換入下一候補並打亂順序，保證重新產生看得出差別 */
+  var ids = picked.map(function(g){ return g.id; }).join(",");
+  if(ids && ids===lastPickedIds.join(",") && scored.length>count){
+    picked[0] = scored[count].g;
+    picked = shuffle(picked);
+  } else if(ids && ids===lastPickedIds.join(",")){
+    picked = shuffle(picked);
+  }
+  lastPickedIds = picked.map(function(g){ return g.id; });
+  return picked;
+}
+
+/* ================= 主題資訊 ================= */
+function themeInfo(){
+  if(state.age==="child"){
+    if(state.childMode==="char"){
+      var c=$("selChar").value, cm=CHAR_MAP[c];
+      return { kind:"char", name:c, title:"性格「"+c+"」", theme:cm.def, points:[cm.def, cm.scene, "收尾：用生活情境把「"+c+"」說給孩子聽"], verse:"" };
+    }
+    var b=$("selChildBible").value, bm=CHILD_BIBLE_MAP[b];
+    return { kind:"childbible", name:b, title:b, theme:bm.story, points:[bm.story, "金句："+bm.verse], verse:bm.verse };
+  }
+  var names = selectedBooksOrdered();
+  if(!names.length) names = ["約翰福音"];
+  var booksData = names.map(function(n){ return { name:n, theme:BOOK_MAP[n].theme, points:BOOK_MAP[n].points }; });
+  var isMulti = booksData.length>1;
+  /* 重新產生時輪替書卷順序：換一組交錯組合（首輪 regenCount=0 維持原順序） */
+  if(regenCount>0 && booksData.length>1){
+    var boff = regenCount % booksData.length;
+    booksData = booksData.slice(boff).concat(booksData.slice(0, boff));
+  }
+  /* 交錯彙整真理點：先輪流取各卷第 1 點、再第 2 點…，讓前幾關就分散到不同書卷 */
+  var pts=[], ptBooks=[];
+  var maxP = 0; booksData.forEach(function(b){ if(b.points.length>maxP) maxP=b.points.length; });
+  for(var pi=0; pi<maxP; pi++){
+    booksData.forEach(function(b){
+      if(b.points[pi]){
+        pts.push(isMulti ? ("《"+b.name+"》"+b.points[pi]) : b.points[pi]);
+        ptBooks.push(b.name);
+      }
+    });
+  }
+  /* 重新產生時再輪替真理點的起點，讓第一關對應的要點、題目與流程跟著換 */
+  if(regenCount>0 && pts.length>1){
+    var poff = regenCount % pts.length;
+    pts = pts.slice(poff).concat(pts.slice(0, poff));
+    ptBooks = ptBooks.slice(poff).concat(ptBooks.slice(0, poff));
+  }
+  var combinedTheme = !isMulti ? booksData[0].theme
+    : booksData.map(function(b){ return "《"+b.name+"》"+b.theme; }).join("；") + "（多卷組合：各關分別取自不同書卷的中心思想與真理點，經文任務來自不同書卷，最後匯歸神永遠的經綸）";
+  var combinedTitle = !isMulti ? ("《"+names[0]+"》") : names.map(function(n){ return "《"+n+"》"; }).join(" × ");
+  return { kind:"book", name:names[0], names:names, books:booksData, isMulti:isMulti, title:combinedTitle, theme:combinedTheme, points:pts, pointBooks:ptBooks, verse:"" };
+}
+
+/* ================= 產生企劃 ================= */
+var lastPlanText = "", lastPlanName = "團康企劃";
+var currentPlan = null, editedOutline = null;
+
+$("btnGen").addEventListener("click", showLifeStudy);
+
+/* ---------- 產生大綱前：逐卷生命讀經重點 ---------- */
+function renderLifeStudy(p, withGoButton){
+  var root = $("lifeRoot"); if(!root) return;
+  $("emptyState").classList.add("hidden");
+  root.classList.remove("hidden");
+  var t = p.theme;
+  var h = '<div class="life-box"><div class="stage-head"><span class="stage-badge">第二階段・前置</span><h2>先看生命讀經重點</h2></div>'
+    + '<p class="life-sub">產生大綱之前，先逐卷看所選書卷在生命讀經中的中心思想與真理要點。以下要點照各卷生命讀經既有發表摘列（附出處／篇名，不自行解讀）；看過後，系統會把這些要點逐點轉成遊戲機制，再交錯組合成企劃大綱。</p>';
+  if(t.kind==="book" && t.books){
+    h += '<div class="life-combo"><strong>本版真理點組合：第 ' + ((p.variant||0)+1) + ' 組。</strong>'
+      + (t.isMulti ? '複選共 ' + t.books.length + ' 卷，每卷先列自己的中心思想與要點，下方大綱再把各卷要點交錯組合（第 1 點輪流取各卷、第 2 點再輪流取各卷……），不同關取自不同書卷。' : '本卷要點將依序對應到各關，收尾匯歸神永遠的經綸。')
+      + '按「重新產生大綱」會換下一組組合（要點起點、書卷順序、遊戲機制對應與關卡順序都會換）。</div>';
+    t.books.forEach(function(b, bi){
+      h += '<div class="life-card"><h3>《' + esc(b.name) + '》</h3>'
+        + '<p class="center"><b>中心思想：</b>' + esc(b.theme) + '</p>'
+        + '<div class="pts"><b>真理要點（摘自本卷生命讀經）：</b><ol>'
+        + b.points.map(function(pt, pi){
+            var hl = (p.variant||0)>0 && pi===((p.variant||0)%b.points.length) ? ' class="hl"' : '';
+            return '<li' + hl + '>' + esc(pt) + '</li>';
+          }).join("")
+        + '</ol></div>'
+        + '<div class="life-mech"><b>本卷要點如何轉成遊戲機制（本版對應）：</b><ul>'
+        + b.points.map(function(pt, pi){
+            var gi = 0; if(t.pointBooks){ var idx = t.pointBooks.indexOf(b.name); gi = idx>=0 ? idx : bi; }
+            var mech = MECH_TEMPLATES[(gi + pi + (p.variant||0)) % MECH_TEMPLATES.length];
+            return '<li>要點「' + esc(pt) + '」→ ' + esc(mech) + '</li>';
+          }).join("")
+        + '</ul></div>'
+        + '<p class="life-src">' + esc(lifeSourceNote(b.name)) + '</p></div>';
+    });
+  } else if(t.kind==="char"){
+    h += '<div class="life-card"><h3>性格「' + esc(t.name) + '」</h3>'
+      + '<p class="center"><b>定義：</b>' + esc(t.theme) + '</p>'
+      + '<div class="pts"><b>操練要點：</b><ol>' + t.points.map(function(pt){ return '<li>' + esc(pt) + '</li>'; }).join("") + '</ol></div>'
+      + '<p class="life-src">出處／篇名：台灣福音書房，李常受《性格三十點》——性格點「' + esc(t.name) + '」。照原書摘列，不自行解讀。</p></div>';
+  } else {
+    h += '<div class="life-card"><h3>' + esc(t.title) + '</h3>'
+      + '<p class="center"><b>故事主線：</b>' + esc(t.theme) + '</p>'
+      + '<div class="pts"><b>要點：</b><ol>' + t.points.map(function(pt){ return '<li>' + esc(pt) + '</li>'; }).join("") + '</ol></div>'
+      + '<p class="life-src">出處：恢復本聖經相關書卷；金句為兒童簡化版。</p></div>';
+  }
+  if(withGoButton){
+    h += '<button type="button" class="life-go" id="btnLifeGo">依這些真理要點產生企劃大綱 →</button>'
+      + '<p class="hint" style="text-align:center;">先看完上方各卷要點再按此鈕；大綱的每一關都會標出它取自哪一卷、哪一個要點。</p>';
+  }
+  h += '</div>';
+  root.innerHTML = h;
+  if(withGoButton){
+    var gb = $("btnLifeGo");
+    if(gb) gb.addEventListener("click", function(){
+      renderOutline(currentPlan);
+      var lr = $("lifeRoot"); if(lr) lr.scrollIntoView({behavior:"smooth", block:"start"});
+    });
+  }
+}
+function showLifeStudy(){
+  regenCount = 0;
+  lastPickedIds = [];
+  var plan = createPlan();
+  if(!plan) return;
+  currentPlan = plan;
+  $("outlineRoot").classList.add("hidden"); $("outlineRoot").innerHTML = "";
+  $("finalRoot").classList.add("hidden"); $("finalRoot").innerHTML = "";
+  var _pr = $("planRoot"); if(_pr){ if(_pr.parentNode !== $("output")) $("output").appendChild(_pr); _pr.classList.add("hidden"); }
+  renderLifeStudy(plan, true);
+  setPills(2);
+  $("lifeRoot").scrollIntoView({behavior:"smooth", block:"start"});
+  $("seedHint").textContent = "已列出生命讀經重點：看過各卷要點後，按「依這些真理要點產生企劃大綱」產生大綱。";
+}
+/* 重新產生：真的換一份新大綱（一鍵完成，並同步更新生命讀經組合與編輯區） */
+function regenerateOutline(){
+  regenCount++;
+  var plan = createPlan();
+  if(!plan) return;
+  currentPlan = plan;
+  renderLifeStudy(plan, false);
+  renderOutline(plan);
+  toast("已重新產生新大綱（第 " + (regenCount+1) + " 組組合）");
+  $("seedHint").textContent = "已重新產生第 " + (regenCount+1) + " 組大綱：題目、真理點組合、遊戲組合與關卡順序都已換新，編輯區已同步更新。";
+}
+
+function setPills(stage){
+  $("pill1").className = "step-pill" + (stage>=1 ? " done" : "") + (stage===1 ? " active" : "");
+  $("pill2").className = "step-pill" + (stage>=2 ? " done" : "") + (stage===2 ? " active" : "");
+  $("pill3").className = "step-pill" + (stage>=3 ? " done" : "") + (stage===3 ? " active" : "");
+}
+function bulletsToText(arr){ return arr.map(function(x){ return "• " + x; }).join("\n"); }
+function textToBullets(txt){ return String(txt||"").split(/\n+/).map(function(s){ return s.replace(/^[•\-*·\s]+/,"").trim(); }).filter(Boolean); }
+function buildOutlineData(p){
+  /* 題目跟著本版組合走：取本版第一個真理點的短語＋輪替的旅程詞，每次重新產生題目都會換 */
+  var journeys = ["之旅","大闖關","巡禮","建造行","尋寶記"];
+  var journey = journeys[(p.variant||0) % journeys.length];
+  var firstShort = "";
+  if(p.theme.points && p.theme.points.length){
+    firstShort = String(p.theme.points[0]).replace(/^《[^》]+》/,"").split("：")[0].split("——")[0].split("，")[0].split("；")[0];
+  }
+  var title = p.theme.title + "・" + STYLE_LABEL[p.effStyle] + journey + (firstShort ? "——" + firstShort : "");
+  if(state.age==="child" && p.theme.kind==="char") title = "操練性格「" + p.theme.name + "」・合作闖關" + journey;
+  else if(state.age==="child" && p.theme.kind==="childbible") title = p.theme.title + "・合作闖關" + journey;
+  var outline = [];
+  outline.push("真理點組合（第 " + ((p.variant||0)+1) + " 組）：本版由所選書卷的生命讀經真理要點交錯組成，起點要點為「" + (firstShort || p.theme.theme) + "」；按「重新產生大綱」會換下一組組合、遊戲與關卡順序");
+  if(p.theme.isMulti && p.theme.names){
+    outline.push("所選書卷（複選 " + p.theme.names.length + " 卷）：" + p.theme.names.join("、") + "——各關分別取自不同書卷，經文任務來自不同書卷");
+  }
+  outline.push("主題主線：" + p.theme.theme);
+  outline.push("對象與規模：" + AGE_LABEL[state.age] + "・" + scaleText(p.g) + "・總人數 " + p.g.total + " 人");
+  outline.push("分組原則：" + groupText(p.g));
+  if(p.rpg){
+    outline.push("形式：RPG 主線任務，共 " + p.rpg.chapters.length + " 章，沿道具鏈推進，支線只加分不影響通關");
+    p.rpg.chapters.forEach(function(c){ outline.push(c.name + "：" + c.point); });
+  } else if(p.compete){
+    outline.push("形式：團隊競賽 8 關輪轉，每關 7–8 分鐘，每關 1／3／5 分，最高 40 分");
+    p.compete.stations.forEach(function(s){ outline.push("第" + s.idx + "關 " + s.name + "：" + s.point); });
+  } else if(p.coop){
+    outline.push("形式：合作闖關・全體建造，三階段材料升級，全體完成才算通關");
+    p.coop.stages.forEach(function(s){ outline.push(s.name + "：" + s.desc); });
+  } else {
+    p.games.forEach(function(gm,i){ outline.push(gm.name + "：" + gm.purpose); });
+  }
+  outline.push("收尾：" + (state.age==="child" ? "以性格／故事與金句收尾" : "真理收尾指向神永遠的經綸・神聖啟示的高峰"));
+  outline.push("界限：先分男女再分小隊，男女之間零肢體接觸（同性別組內不在此限）");
+  var flow = p.segs.map(function(s, si){
+    var base = fmtClock(s.from) + "–" + fmtClock(s.to) + " " + s.label + "：" + s.name + "（" + s.minutes + " 分鐘）" + (s.note ? " — " + s.note : "");
+    /* 多卷時，遊戲段落標出本段取自哪一卷，讓流程也反映多卷組合（首段介紹與末兩段頒獎／收尾不標） */
+    if(p.theme.isMulti && p.theme.pointBooks && p.theme.pointBooks.length && si>0 && si < p.segs.length-2){
+      var pb = p.theme.pointBooks[(si-1) % p.theme.pointBooks.length];
+      if(pb) base += "｜本段取自《" + pb + "》";
+    }
+    return base;
+  });
+  return { title:title, outline:outline, flow:flow };
+}
+function renderOutline(p){
+  var od = buildOutlineData(p);
+  editedOutline = od;
+  $("emptyState").classList.add("hidden");
+  var _pr = $("planRoot"); if(_pr && _pr.parentNode !== $("output")){ $("output").appendChild(_pr); }
+  $("finalRoot").classList.add("hidden"); $("finalRoot").innerHTML="";
+  $("planRoot").classList.add("hidden");
+  var root = $("outlineRoot"); root.classList.remove("hidden");
+  var h = '<div style="padding:22px 24px 8px;"><div class="stage-head"><span class="stage-badge">第二階段</span><h2 style="margin:0;font-size:26px;">企劃大綱</h2></div>'
+    + '<p style="color:var(--muted);margin:6px 0 0;">本大綱由上方生命讀經真理要點轉成遊戲機制而成。以下內容全部可編輯：一行一項，條列修改。改完題目、大綱與流程後，按最下方「產出企劃」進入第三階段。系統會以你定稿的大綱產出完整文件，不會覆蓋你的修改。<strong>按「重新產生大綱」會真的換一份新的：換一組真理點組合、換遊戲組合、換關卡順序，題目、大綱、流程與編輯區都會同步更新為新內容（目前為第 ' + ((p.variant||0)+1) + ' 組）。</strong></p></div>'
+    + '<div style="padding:0 24px 22px;">'
+    + '<div class="edit-field"><label for="outlineTitle">題目</label><input type="text" id="outlineTitle" value="' + esc(od.title) + '" /></div>'
+    + '<div class="edit-field"><label for="outlineBody">遊戲大綱（條列・一行一項）</label><textarea id="outlineBody">' + esc(bulletsToText(od.outline)) + '</textarea><p class="hint">可增刪、改寫每一行；這裡寫的方向會成為第三階段企劃的綱要。</p></div>'
+    + '<div class="edit-field"><label for="outlineFlow">流程（條列・一行一項）</label><textarea id="outlineFlow" style="min-height:170px;">' + esc(bulletsToText(od.flow)) + '</textarea><p class="hint">可調整順序、時間與段落名稱；完整文件的時間軸與內容簡述會依此定稿呈現。</p></div>'
+    + '<div style="display:flex;flex-wrap:wrap;gap:10px;"><button type="button" class="mini-btn" id="btnReOutline">重新產生大綱（換一組組合）</button></div>'
+    + '<button type="button" class="produce-btn" id="btnProduce">產出企劃 → 進入第三階段</button>'
+    + '<p class="hint" style="text-align:center;">按下後會回到本頁繼續跑動：擴寫大地遊戲名稱、各關遊戲名稱與規則、經文、所需道具與各關分數，跑完才產生屬於你的可編輯文件。</p></div>';
+  root.innerHTML = h;
+  setPills(2);
+  $("btnReOutline").addEventListener("click", regenerateOutline);
+  $("btnProduce").addEventListener("click", produceFinal);
+  root.scrollIntoView({behavior:"smooth", block:"start"});
+}
+function readEditedOutline(){
+  return {
+    title: ($("outlineTitle") ? $("outlineTitle").value.trim() : "") || editedOutline.title,
+    outline: textToBullets($("outlineBody") ? $("outlineBody").value : ""),
+    flow: textToBullets($("outlineFlow") ? $("outlineFlow").value : "")
+  };
+}
+var producing = false;
+function produceFinal(){
+  if(!currentPlan || producing) return;
+  editedOutline = readEditedOutline();
+  producing = true;
+  var btn = $("btnProduce"); if(btn){ btn.disabled = true; btn.textContent = "正在產出詳細企劃…"; }
+  var _pr0 = $("planRoot"); if(_pr0 && _pr0.parentNode !== $("output")){ $("output").appendChild(_pr0); }
+  setPills(3);
+  var steps = [
+    "讀取第二階段定稿大綱",
+    "命名大地遊戲",
+    "擴寫各關遊戲名稱與規則",
+    "為各關配上經文",
+    "彙整各關所需道具",
+    "依套組規則計算各關分數",
+    "組裝完整企劃與可編輯文件"
+  ];
+  var fr = $("finalRoot"); fr.classList.remove("hidden");
+  var h = '<div class="run-box" role="status" aria-live="polite"><h3>第三階段・正在跑動產出</h3>'
+    + '<p class="run-sub">以你定稿的大綱為準，回到本頁繼續擴寫成詳細企劃，全部跑完後才產生文件。</p><ol class="run-steps">';
+  steps.forEach(function(s, i){ h += '<li id="runStep' + i + '"><span class="run-ic">…</span>' + esc(s) + '</li>'; });
+  h += '</ol></div>';
+  fr.innerHTML = h;
+  fr.scrollIntoView({behavior:"smooth", block:"start"});
+  var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var delay = reduced ? 0 : 420;
+  var i = 0;
+  function next(){
+    if(i > 0){ var prev = $("runStep" + (i-1)); if(prev){ prev.classList.add("done"); prev.classList.remove("active"); prev.querySelector(".run-ic").textContent = "✓"; } }
+    if(i >= steps.length){
+      lastPlanText = planToText(currentPlan);
+      lastPlanName = "團康企劃_" + AGE_LABEL[state.age] + "_" + STYLE_LABEL[currentPlan.effStyle] + "_" + currentPlan.T + "分鐘";
+      producing = false;
+      renderFinal(currentPlan, editedOutline);
+      var b2 = $("btnProduce"); if(b2){ b2.disabled = false; b2.textContent = "產出企劃 → 進入第三階段"; }
+      return;
+    }
+    var cur = $("runStep" + i); if(cur){ cur.classList.add("active"); }
+    i++;
+    setTimeout(next, delay);
+  }
+  next();
+}
+/* ================= 第三階段詳細內容（由定稿大綱擴寫） ================= */
+function buildDetail(p){
+  var t = p.theme;
+  var styleName = { compete:"大地遊戲", rpg:"劇情大地遊戲", coop:"合作闖關大地遊戲", icebreak:"破冰大地遊戲" }[p.effStyle] || "大地遊戲";
+  var bigName = t.title + "・" + styleName;
+  var stations = [], scoreNote = "";
+  if(p.rpg){
+    p.rpg.chapters.forEach(function(c, i){
+      stations.push({ idx:i+1, name:c.name, rules:c.task,
+        verse:"本章經文卡（真理點）：" + c.point + (c.book ? "（本章出自《" + c.book + "》）" : ""),
+        props:["前置道具：" + c.prevItem, "本章取得道具：" + c.getItem, "經文卡 1 套", "任務卡 1 張", "過關印章 1 枚"],
+        score: c.finale ? "完成分 100 分 ＋ 終章匯合加 50 分" : "完成分 100 分（完成即給，與名次無關）" });
+    });
+    scoreNote = "完成分：每章 100 分（共 " + (p.rpg.chapters.length*100) + " 分）＋終章匯合 50 分；排名分：第 1／2／3 名 +300／+200／+100，其餘完賽 +50。完成分未拿滿不列入排名名次；支線任務點只用於依本卷另訂的兌換規則，不併入總分。";
+  } else if(p.compete){
+    p.compete.stations.forEach(function(s){
+      var short = s.point.split("：")[0].split("——")[0];
+      var srcBook = s.book || (t.pointBooks ? t.pointBooks[(s.idx-1) % t.pointBooks.length] : null);
+      stations.push({ idx:s.idx, name:short + "・" + s.name, rules:s.pattern,
+        verse:"對應經文／大綱：" + s.point + (srcBook ? "（本關出自《" + srcBook + "》）" : "（出自" + t.title + "）"),
+        props: s.props || ["任務卡", "計分板"],
+        score: s.score + "（本關最高 5 分）" });
+    });
+    scoreNote = "統一計分（套組規則）：每關 1／3／5 分，8 關最高 40 分；對戰型勝 5 分、負 3 分；單隊型按各關區間換算，區間不重疊；對戰關等候 3 分鐘仍無對手，改單隊計分直接開始。";
+  } else {
+    p.games.forEach(function(gm, i){
+      var verse;
+      if(t.kind==="char") verse = "性格重點：「" + t.name + "」——" + t.theme;
+      else if(t.kind==="childbible") verse = "金句：" + t.verse + "（" + t.name + "）";
+      else if(t.isMulti) verse = "經文依據：" + t.points[i % t.points.length] + "（本關取自《" + t.pointBooks[i % t.pointBooks.length] + "》）";
+      else verse = "經文依據：" + t.title + "——" + t.points[i % t.points.length];
+      stations.push({ idx:i+1, name:gm.name, rules:gm.rules, verse:verse, props:gm.props, score:gm.scoring });
+    });
+    scoreNote = p.coop ? "合作制計分：各站完成分照各站計分欄給分，不淘汰任何人；全體在時間內完成第三階段建造，全員加「全體建造獎」。" : "各關分數照各關計分欄給分，最後加總定名次；同分時以完成時間先後定名次。";
+  }
+  var seen = {}, allProps = [];
+  stations.forEach(function(s){ s.props.forEach(function(x){ if(!seen[x]){ seen[x]=1; allProps.push(x); } }); });
+  return { bigName:bigName, stations:stations, allProps:allProps, scoreNote:scoreNote };
+}
+function renderDetail(p){
+  var d = buildDetail(p);
+  var h = '<section class="block"><h3>詳細內容（第三階段擴寫）</h3>'
+    + '<div class="big-game"><span>大地遊戲名稱</span><strong>' + esc(d.bigName) + '</strong></div>'
+    + '<p><span class="lbl">計分總則（依所選套組規則）：</span>' + esc(d.scoreNote) + '</p>'
+    + '<p><span class="lbl">所需道具總清單：</span>' + d.allProps.map(esc).join("、") + '</p>';
+  d.stations.forEach(function(s){
+    h += '<div class="game"><h4>第 ' + s.idx + ' 關・' + esc(s.name) + '</h4>'
+      + '<p><span class="lbl">規則：</span>' + esc(s.rules) + '</p>'
+      + '<p><span class="lbl">經文：</span>' + esc(s.verse) + '</p>'
+      + '<p><span class="lbl">所需道具：</span>' + s.props.map(esc).join("、") + '</p>'
+      + '<p><span class="lbl">本關分數：</span>' + esc(s.score) + '</p></div>';
+  });
+  h += '</section>';
+  return h;
+}
+
+function renderFinal(p, od){
+  setPills(3);
+  var _pr2 = $("planRoot"); if(_pr2 && _pr2.parentNode !== $("output")){ $("output").appendChild(_pr2); }
+  var fr = $("finalRoot"); fr.classList.remove("hidden");
+  var gamesSummary = p.rpg ? p.rpg.chapters.map(function(c){ return c.name; }) : (p.compete ? p.compete.stations.map(function(s){ return s.name; }) : p.games.map(function(g){ return g.name; }));
+  var h = '<div style="border-top:3px solid var(--brand);padding:22px 24px 6px;"><div class="stage-head"><span class="stage-badge">第三階段</span><h2 style="margin:0;font-size:26px;">企劃文件</h2></div>'
+    + '<p style="color:var(--muted);margin:6px 0 0;">由第二階段定稿大綱在本頁繼續跑動擴寫而成。第一部分先簡述條件、大綱與企劃內容，接著是詳細內容（大地遊戲名稱、各關名稱與規則、經文、道具、各關分數）與完整企劃；第二部分提供 Word 文件檔案（下載後上傳到你自己的 Google 雲端硬碟，轉成 Google 文件即可自行審閱編輯，擁有者就是你本人）與 Excel 各關配搭人位表（依規模逐關列出人位，姓名欄留空待填）。</p></div>'
+    + '<section class="block"><h3>第一部分・簡述</h3><div class="summary-grid">'
+    + '<div><b>條件簡述</b><ul><li>題目：' + esc(od.title) + '</li><li>對象：' + esc(AGE_LABEL[state.age]) + '</li><li>主題：' + esc(p.theme.title) + '</li><li>場地：' + esc(VENUE_LABEL[p.venue]) + '</li><li>總時長：' + p.T + ' 分鐘（介紹 ' + p.intro + '／主體 ' + p.gameTime + '／頒獎＋收尾 ' + (p.awards+p.closingMin) + '）</li><li>人數：' + p.g.total + ' 人・' + esc(scaleText(p.g)) + '</li><li>風格：' + esc(STYLE_LABEL[p.effStyle]) + '</li></ul></div>'
+    + '<div><b>大綱簡述（定稿）</b><ul>' + od.outline.map(function(x){ return '<li>' + esc(x) + '</li>'; }).join("") + '</ul></div>'
+    + '<div><b>流程簡述（定稿）</b><ul>' + od.flow.map(function(x){ return '<li>' + esc(x) + '</li>'; }).join("") + '</ul></div>'
+    + '<div><b>企劃內容簡述</b><ul><li>主要段落／關卡：' + esc(gamesSummary.join("、")) + '</li><li>完整文件包含：分組結果、時間軸、遊戲明細（規則／道具／主持稿／計分）、頒獎、真理收尾與界限檢查' + (p.rpg ? "，以及 RPG 世界觀、道具鏈、NPC 台詞與關主手冊" : "") + '。</li><li>界限：男女分組、男女之間零肢體接觸，同性別組內不在此限。</li></ul></div>'
+    + '</div></section>'
+    + '<div id="detailMount"></div>'
+    + '<div id="finalPlanMount"></div>'
+    + '<div class="doc-box"><h4>第二部分・文件檔案</h4>'
+    + '<p style="margin:0;">文件內容就是本次跑動產出的詳細企劃全文：大地遊戲名稱、各關遊戲名稱與規則、經文、所需道具、各關分數與完整企劃。<br>不指定任何帳號：下載 Word 檔後，上傳到<strong>你自己的</strong> Google 雲端硬碟，開啟時選「以 Google 文件開啟」，就會轉成 Google 文件——擁有者就是你本人，可直接在裡面審閱、編輯。<br>另有 Excel「各關配搭人位表」：依第一階段的規模、總人數、每組人數範圍與分組數，加上本次詳細內容逐關計算人位，每關一列，姓名欄留空待填，並附總表彙總關數、組數與配搭總人數。</p>'
+    + '<div class="doc-actions"><button type="button" class="doc-link-btn" id="btnDlDoc">下載 Word 檔（.doc）</button>'
+    + '<button type="button" class="mini-btn" id="btnDlMd">下載企劃書（.md）</button>'
+    + '<button type="button" class="mini-btn" id="btnDlXlsx">下載 Excel 檔（各關配搭人位表）</button></div>'
+    + '<ol style="margin:12px 0 0;padding-left:22px;color:var(--muted);font-size:14.5px;"><li>點上方「下載 Word 檔」，把這份企劃存到你的裝置。</li><li>打開你自己的 Google 雲端硬碟，把 Word 檔上傳。</li><li>在雲端硬碟點開該檔案，選「以 Google 文件開啟」，即轉成可編輯的 Google 文件，擁有者是你本人。</li><li>在 Google 文件裡自行審閱編輯；需要時把標題改為大綱題目。</li><li>配搭安排下載 Excel 人位表，在「實際配搭人員姓名」欄填入各關人員，再依總表核對總人數。</li></ol></div>';
+  fr.innerHTML = h;
+  document.getElementById("detailMount").innerHTML = renderDetail(p);
+  // mount full plan into finalPlanMount by temporarily rendering
+  var mount = document.getElementById("finalPlanMount");
+  var oldRoot = $("planRoot");
+  // renderPlan writes to planRoot; move its content
+  renderPlan(p, od);
+  oldRoot.classList.remove("hidden");
+  mount.appendChild(oldRoot);
+  $("btnDlMd").addEventListener("click", function(){ download(lastPlanName + ".md", lastPlanText, "text/markdown"); toast("企劃書已下載"); });
+  $("btnDlDoc").addEventListener("click", function(){
+    download(lastPlanName + ".doc", buildWordHtml(), "application/msword"); toast("Word 檔已下載，上傳到你自己的 Google 雲端硬碟即可轉成 Google 文件");
+  });
+  $("btnDlXlsx").addEventListener("click", function(){
+    try {
+      var bytes = buildStaffingWorkbook(currentPlan, editedOutline);
+      var blob = new Blob([bytes], { type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(blob); a.download = lastPlanName + "_各關配搭人位表.xlsx";
+      document.body.appendChild(a); a.click();
+      setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 400);
+      toast("Excel 配搭人位表已下載");
+    } catch(e){ toast("Excel 產生失敗，請重新產出企劃後再試"); }
+  });
+  fr.scrollIntoView({behavior:"smooth", block:"start"});
+}
+
+function createPlan(){
+  if(state.age!=="child" && selectedBooksOrdered().length===0){
+    toast("請至少勾選一卷書卷，才能產生企劃大綱");
+    var gb=$("bookGrid"); if(gb) gb.scrollIntoView({behavior:"smooth", block:"center"});
+    return null;
+  }
+  var g = groupingInfo();
+  var T = state.time;
+  var styleKey = state.style;
+  var drawnStyle = null;
+  if(styleKey==="random"){
+    drawnStyle = shuffle(["icebreak","rpg","compete","coop"])[0];
+    if(state.age==="child") drawnStyle="coop";
+  }
+  var effStyle = drawnStyle || styleKey;
+  var theme = themeInfo();
+
+  var intro, awards, closingMin;
+  if(effStyle==="compete"){
+    /* 團隊競賽模板比例（範例：150 分鐘＝介紹 10／闖關 120／頒獎收尾 20，時間軸連續不留空白） */
+    intro = Math.max(5, Math.round(T*0.067));
+    var cb = clamp(Math.round(T*0.133), 10, 25);
+    awards = Math.ceil(cb/2); closingMin = cb - awards;
+  } else {
+    intro = clamp(Math.round(T*0.08), 5, 15);
+    awards = clamp(Math.round(T*0.06), 5, 10);
+    closingMin = clamp(Math.round(T*0.09), 5, 20);
+  }
+  var gameTime = T - intro - awards - closingMin;
+
+  /* 段落結構 */
+  var roles;
+  if(effStyle==="rpg"){ roles = []; }
+  else if(g.scale==="small"){ roles = T>=60 ? ["main","finale"] : ["main"]; }
+  else if(g.scale==="medium"){ roles = T<=30 ? ["main","finale"] : ["opener","main","finale"]; }
+  else { roles = T<=60 ? ["opener","main","finale"] : ["opener","main","main2","big","finale"]; }
+  var roleLabel = { opener:"破冰暖場", main:"主遊戲", main2:"主遊戲二", big:"團隊大競賽", finale:"收尾遊戲" };
+  if(state.age==="child"){ roleLabel = { opener:"闖關一", main:"闖關二", main2:"闖關三", big:"闖關四", finale:"最後一關" }; }
+
+  var games = roles.length ? pickGames(state.age, state.venue, effStyle, (theme.names || theme.name), roles.length) : [];
+  var weights = { opener:0.7, main:1.2, main2:1.1, big:1.2, finale:0.8 };
+  var wsum = roles.reduce(function(a,r){ return a+weights[r]; },0);
+  var segs = [], cursor = 0;
+  function pushSeg(label, name, minutes, note){
+    segs.push({ label:label, name:name, from:cursor, to:cursor+minutes, minutes:minutes, note:note||"" });
+    cursor += minutes;
+  }
+  pushSeg("介紹", "開場、規則說明與分組宣布", intro, "主持人講清規則、男女分組與零接觸界限");
+  var assigned = 0;
+  roles.forEach(function(r, idx){
+    var m = idx===roles.length-1 ? gameTime-assigned : Math.max(10, Math.round(gameTime*weights[r]/wsum/5)*5);
+    assigned += m;
+    pushSeg(roleLabel[r], games[idx].name, m, r==="big" ? "以主遊戲進行決賽加場，男女陣營總分對決" : "");
+  });
+  if(effStyle==="rpg"){
+    var rpg = buildRPG(theme, gameTime, state.venue);
+    rpg.chapters.forEach(function(ch){ pushSeg("主線任務", ch.name, ch.minutes, "NPC 關主："+ch.npc.name); });
+    segs[segs.length-1].to = intro + gameTime; cursor = intro + gameTime;
+  }
+  pushSeg("頒獎", "頒獎典禮", awards, "頒發冠軍與各獎項，拍照留念");
+  pushSeg("收尾", state.age==="child" ? "性格故事收尾" : "真理收尾：神永遠的經綸・神聖啟示的高峰", closingMin, "");
+
+  var plan = { g:g, T:T, styleKey:styleKey, drawnStyle:drawnStyle, effStyle:effStyle, theme:theme, variant:regenCount,
+               segs:segs, games:games, roles:roles, intro:intro, awards:awards, closingMin:closingMin,
+               gameTime:gameTime, rpg:(effStyle==="rpg" ? rpg : null), compete:(effStyle==="compete" ? buildCompete(theme, gameTime) : null), coop:(effStyle==="coop" ? buildCoop(theme, gameTime) : null), venue:state.venue };
+  return plan;
+}
+/* 舊入口保留：第三階段完整企劃裡的「重新產生大綱」也走真的重新產生 */
+function generate(){ regenerateOutline(); }
+
+/* ================= 企劃渲染 ================= */
+function groupText(g){
+  if(g.hasSplit){
+    return "弟兄／男生陣營：" + g.boys.length + " 隊（每隊 " + g.boys.join("、") + " 人）；姊妹／女生陣營：" + g.girls.length + " 隊（每隊 " + g.girls.join("、") + " 人）。兩陣營平行進行、同場計分，不混組。";
+  }
+  return "共 " + g.total + " 人，先分弟兄／姊妹（男生／女生）兩大陣營，再於同性別內分成每組 " + g.lo + "–" + g.hi + " 人（範例分法：" + g.all.length + " 組 × 約 " + Math.round(g.total/Math.max(1,g.all.length)) + " 人，集合點名後依實際男女人數套用同一原則調整）。";
+}
+function scaleText(g){
+  if(g.scale==="small") return "小型（20 人以下）";
+  if(g.scale==="medium") return "中型（21–60 人）";
+  return g.total>=100 ? "大型（100 人以上，分站平行）" : "大型（61 人以上，縮小版）";
+}
+
+function renderPlan(p, od){
+  $("emptyState").classList.add("hidden");
+  var root = $("planRoot"); root.classList.remove("hidden");
+  var displayTitle = od && od.title ? od.title : (AGE_LABEL[state.age] + '・' + STYLE_LABEL[p.effStyle] + '套組企劃');
+  var h = "";
+  h += '<div class="out-head"><h2>' + esc(displayTitle) + '</h2>'
+     + '<p class="meta">完整企劃文件｜主題：' + esc(p.theme.title) + '｜場地：' + esc(VENUE_LABEL[p.venue]) + '｜總時長：' + p.T + ' 分鐘｜' + esc(scaleText(p.g)) + '</p></div>';
+  if(od){
+    h += '<section class="block"><h3>定稿大綱（第二階段編輯結果）</h3><p><strong>題目：</strong>' + esc(od.title) + '</p><p><strong>遊戲大綱：</strong></p><ul>' + od.outline.map(function(x){ return '<li>' + esc(x) + '</li>'; }).join("") + '</ul><p><strong>流程：</strong></p><ul>' + od.flow.map(function(x){ return '<li>' + esc(x) + '</li>'; }).join("") + '</ul></section>';
+  }
+  h += '<div class="actions">'
+     + '<button type="button" class="mini-btn solid" id="btnCopy">複製企劃全文</button>'
+     + '<button type="button" class="mini-btn" id="btnDl">下載企劃書（.md）</button>'
+     + '<button type="button" class="mini-btn" id="btnRe">重新產生大綱</button></div>';
+
+  if(p.styleKey==="random"){
+    h += '<section class="block"><h3>特殊隨機風格・抽選結果</h3>'
+       + '<p>本次抽中風格：<strong>' + esc(STYLE_LABEL[p.drawnStyle]) + '</strong>。邏輯檢查（五項全過才成立）：</p>'
+       + '<ul class="checklist"><li>年齡相符：遊戲皆出自' + esc(AGE_LABEL[state.age]) + '遊戲庫</li>'
+       + '<li>場地可行：所選遊戲皆可在「' + esc(VENUE_LABEL[p.venue]) + '」進行</li>'
+       + '<li>時長塞得下：段落分鐘數合計 = 總時長 ' + p.T + ' 分鐘</li>'
+       + '<li>主題連貫：全套圍繞 ' + esc(p.theme.title) + ' 一條主線</li>'
+       + '<li>男女分組不破：全程同性別小隊、男女之間零肢體接觸</li></ul></section>';
+  }
+
+  h += '<section class="block"><h3>企劃總覽</h3><div class="kv">'
+     + '<div><b>設計框架</b>' + (state.age==="child" ? (state.childMode==="char" ? "性格驅動：選一個性格點，遊戲直接操練該性格，結尾以生活情境收尾。" : "聖經故事（低難度）：簡單故事＋一句金句，不講深的道理。") : "書卷驅動：選書卷 → 萃取中心思想與真理點 → 真理點轉成遊戲機制 → 遊戲中埋經文任務 → 結尾點題收回經綸。") + '</div>'
+     + '<div><b>主題主線</b>' + esc(p.theme.theme) + '</div>'
+     + '<div><b>分組結果</b>' + esc(groupText(p.g)) + esc(p.g.note) + '</div>'
+     + '<div><b>時間分配</b>介紹 ' + p.intro + ' 分鐘（' + Math.round(p.intro/p.T*100) + '%）・遊戲主體 ' + p.gameTime + ' 分鐘（' + Math.round(p.gameTime/p.T*100) + '%）・頒獎＋收尾 ' + (p.awards+p.closingMin) + ' 分鐘（' + Math.round((p.awards+p.closingMin)/p.T*100) + '%）</div>'
+     + '</div></section>';
+
+  if(p.theme.kind==="book" && p.theme.books){
+    h += '<section class="block"><h3>生命讀經重點（本企劃所依據的真理要點）</h3>';
+    p.theme.books.forEach(function(b){
+      h += '<div class="game"><h4>《' + esc(b.name) + '》</h4><p><span class="lbl">中心思想：</span>' + esc(b.theme) + '</p><p><span class="lbl">真理要點：</span></p><ul>' + b.points.map(function(pt){ return '<li>' + esc(pt) + '</li>'; }).join("") + '</ul><p class="src">' + esc(lifeSourceNote(b.name)) + '</p></div>';
+    });
+    h += '</section>';
+  }
+
+  h += '<section class="block"><h3>流程時間軸</h3><table class="tl"><tr><th>時間</th><th>段落</th><th>內容</th><th>分鐘</th></tr>';
+  p.segs.forEach(function(s){
+    h += '<tr><td class="time">' + fmtClock(s.from) + '–' + fmtClock(s.to) + '</td><td>' + esc(s.label) + '</td><td>' + esc(s.name) + (s.note ? '（' + esc(s.note) + '）' : '') + '</td><td>' + s.minutes + '</td></tr>';
+  });
+  h += '</table></section>';
+
+  if(p.rpg){ h += renderRPG(p); }
+  else {
+    h += '<section class="block"><h3>遊戲明細</h3>';
+    p.games.forEach(function(gm, i){
+      h += gameCard(gm, p.roles[i]);
+    });
+    h += '</section>';
+  }
+
+  if(p.compete){ h += renderCompete(p); }
+  if(p.coop){ h += renderCoop(p); }
+
+  h += '<section class="block"><h3>頒獎設計</h3>'
+     + '<p><strong>獎項：</strong>總冠軍（男女陣營各一）、最佳團隊合作獎、' + (state.age==="child" ? '最佳性格獎（最能活出「' + esc(p.theme.kind==="char"?p.theme.name:"今日主題") + '」的一隊）' : '最佳真理分享獎') + '、全員通關獎（合作制場次）。</p>'
+     + '<p><strong>頒獎稿：</strong>「今天的冠軍只有一個，但每一隊都在遊戲裡經歷了' + (state.age==="child" ? '性格的操練' : '這卷書的真理') + '。獎品會吃完、用完，但今天經歷的，要留在我們裡面。讓我們用掌聲謝謝每一位隊員，也謝謝每一位辛苦的關主與服事者！」</p></section>';
+
+  h += '<section class="block"><h3>收尾' + (state.age==="child" ? "" : '<span class="tag">核心：神永遠的經綸・神聖啟示的高峰</span>') + '</h3>' + closingHTML(p) + '</section>';
+
+  h += '<section class="block"><h3>界限與安全檢查（每場必查）</h3><ul class="checklist">'
+     + '<li>分組順序：是否先分男女兩大陣營，再在同性別內分小隊？</li>'
+     + '<li>混合組：有無任何男女混合組？（答案必須是「無」）</li>'
+     + '<li>接觸動作：有無任何男女之間的接觸動作？牽手、搭肩、擊掌、手勾手、背對背、站報紙等接觸，只允許在同性別組內，男女之間一律不可，也不做男女配對。</li>'
+     + '<li>關主配置：NPC／關主是否與所服務的小隊同性別？</li>'
+     + '<li>併組與對戰：併組或對戰時，是否為同性別兩組？</li>'
+     + '<li>安全：奔跑型活動改為快走；戶外場地先劃安全界線並指定集合點，男女陣營集合點分區。</li></ul></section>';
+
+  root.innerHTML = h;
+  $("btnCopy").addEventListener("click", function(){
+    copyText(lastPlanText).then(function(ok){ toast(ok ? "企劃全文已複製" : "複製失敗，請改用下載"); });
+  });
+  $("btnDl").addEventListener("click", function(){ download(lastPlanName + ".md", lastPlanText, "text/markdown"); toast("企劃書已下載"); });
+  $("btnRe").addEventListener("click", generate);
+}
+
+function gameCard(gm, role){
+  var roleName = { opener:"破冰暖場", main:"主遊戲", main2:"主遊戲二", big:"團隊大競賽", finale:"收尾遊戲" }[role] || "主遊戲";
+  if(state.age==="child") roleName = "闖關站";
+  var h = '<div class="game"><h4>' + esc(gm.name) + '</h4>'
+    + '<p class="gmeta">' + roleName + '｜主題連結：' + (gm.themeType==="char" ? "性格「" + esc(gm.theme) + "」" : "《" + esc(gm.theme) + "》") + '｜適用場地：' + gm.venues.map(function(v){ return VENUE_LABEL[v]; }).join("、") + '｜遊戲庫編號 ' + gm.id + '</p>'
+    + '<p><span class="lbl">目的／屬靈意義：</span>' + esc(gm.purpose) + '</p>'
+    + '<p><span class="lbl">道具：</span>' + gm.props.map(esc).join("、") + '</p>'
+    + '<p><span class="lbl">規則：</span>' + esc(gm.rules) + '</p>'
+    + '<p><span class="lbl">流程步驟：</span></p><ol>' + gm.steps.map(function(s){ return '<li>' + esc(s) + '</li>'; }).join("") + '</ol>'
+    + '<p><span class="lbl">主持稿：</span></p><div class="script-box">' + esc(gm.script) + '</div>'
+    + '<p><span class="lbl">計分：</span>' + esc(gm.scoring) + '</p>'
+    + '<div class="boundary"><span class="lbl">界限檢查：</span>' + esc(gm.boundary) + '</div>'
+    + '<p><span class="lbl">變化版：</span>' + esc(gm.variation) + '</p></div>';
+  return h;
+}
+
+function closingHTML(p){
+  if(state.age==="child"){
+    if(p.theme.kind==="char"){
+      return '<div class="closing"><p><strong>收尾故事稿（照著說即可）：</strong>「今天我們玩的遊戲，都在操練一個性格——『' + esc(p.theme.name) + '』。' + esc(p.theme.theme) + ' ' + esc(CHAR_MAP[p.theme.name].scene) + ' 從今天起，我們在生活中也這樣操練，好不好？」</p>'
+        + '<p class="src">出處：台灣福音書房，李常受《性格三十點》——性格點「' + esc(p.theme.name) + '」。</p></div>';
+    }
+    return '<div class="closing"><p><strong>收尾故事稿：</strong>「' + esc(p.theme.theme) + ' 記得今天的金句：『' + esc(p.theme.verse) + '』。我們一起唸一遍，把它帶回家。」</p>'
+      + '<p class="src">故事出處：恢復本聖經相關書卷；金句為兒童簡化版。</p></div>';
+  }
+  return '<div class="closing">'
+    + '<p><strong>點題稿（3 分鐘，照稿說，不自行發揮）：</strong></p>'
+    + '<p>「今天我們從' + esc(p.theme.title) + '一路玩到這裡：' + esc(p.theme.theme) + '。' + (p.theme.isMulti ? '這些書卷不是彼此孤立的故事——它們共同指向一件更大的事' : '但這卷書不是單獨的故事——它指向一件更大的事') + '，就是<strong>神永遠的經綸</strong>：神有一個永遠的計劃，要把祂自己分賜到人裡面，使人得著祂的生命，成為祂的彰顯。而<strong>神聖啟示的高峰</strong>告訴我們這計劃的最高點：神成為人，為要使人在生命和性情上（但不在神格上）成為神，終極完成於新耶路撒冷——那是今天所有遊戲的終點站，也是我們人生的終點站。」</p>'
+    + '<p>「所以今天的冠軍不是結束。願我們不只在遊戲裡得勝，更在生活裡活在神的經綸中，一同被建造，成為祂榮耀的彰顯。」</p>'
+    + '<p class="src">出處（照原書報與信息，不自行解讀）：台灣福音書房出版，李常受著《神的經綸》及相關書報；水流職事站近年特會訓練「神聖啟示的高峰」相關信息；經文依據恢復本聖經（如弗一10、三9；啟二一2）。服事者點題前請先讀過出處原文。</p></div>';
+}
+</script>
+
+<script>
+/* ================= RPG 專屬規劃 ================= */
+var NPC_FEATURED = {
+"約翰福音":[["尼哥底母","猶太人的官，夜裡來求問主的人"],["撒瑪利亞婦人","在井邊遇見主、得著活水的婦人"],["拉撒路","主所愛、從死裡復活的人"],["抹大拉的馬利亞","復活清晨第一個見證主的人"]],
+"羅馬書":[["保羅","寫信的使徒，福音的欠債者"],["非比","堅革哩召會的執事，護送書信的人"],["百基拉","與丈夫一同教導真理的姊妹"],["路求","與保羅同工的弟兄"]],
+"啟示錄":[["約翰","在拔摩海島上看見異象的使徒"],["以弗所召會的使者","第一站守望者"],["非拉鐵非召會的使者","得著敞開之門的守望者"],["老底嘉召會的使者","最後一站守望者"]],
+"使徒行傳":[["彼得","五旬節站起來傳福音的使徒"],["司提反","第一位殉道者，臉面好像天使"],["腓利","向埃提阿伯太監傳福音的執事"],["保羅","外邦人的使徒，走遍各城的人"]],
+"腓立比書":[["保羅","在監中寫信、滿了喜樂的使徒"],["提摩太","與保羅同心合意的青年人"],["呂底亞","紫布販子，家成為召會聚集地的人"],["獄卒","半夜信主、全家得救的人"]]
+};
+var NPC_GENERIC = [["守卷人","看守經卷、驗證道具的關主"],["見證人","親身經歷本章真理的引導者"],["嚮導","指引道路、看守線索的關主"],["記錄官","記錄印記、核對任務卡的關主"],["守門人","守住終章之門的關主"]];
+var ITEM_CHAINS = {
+"約翰福音":["活水杯","生命之糧籤","光之燈台","復活清晨的細麻布","門徒的網"],
+"啟示錄":["金燈台鑰匙","羔羊的印記","生命冊名牌","聖城量度竿","新耶路撒冷藍圖"]
+};
+var ITEM_GENERIC = ["羊皮線索卷","真理之鑰","見證印章","橄欖枝信物","經綸藍圖卷"];
+var SQUAD_IDENTITY = {
+"約翰福音":"加利利漁夫小隊","羅馬書":"福音使者小隊","啟示錄":"守望者小隊",
+"使徒行傳":"宣教旅人小隊","腓立比書":"喜樂傳信小隊","以弗所書":"身體建造小隊","希伯來書":"信心見證小隊"
+};
+
+function scramble(s){ var a=s.replace(/・/g,"").split(""); return shuffle(a).join("・");}
+
+function buildRPG(theme, gameTime, venue){
+var per = gameTime/20;
+var n = clamp(Math.round(per), 3, 5);
+var specs = theme.points.map(function(pt, pidx){ return { point:pt, book:(theme.pointBooks ? theme.pointBooks[pidx % theme.pointBooks.length] : theme.name) };});
+if(theme.kind==="book"){
+if(n>=5) specs.push({ point:"福音的見證：把所選書卷的好消息，清楚說給一個人聽", book:(theme.names ? theme.names[theme.names.length-1] : theme.name) });
+if(n>=4) specs.push({ point:"終章匯合：神永遠的經綸——神成為人，使人在生命和性情上（不在神格上）成為神，終極完成於新耶路撒冷", finale:true, book:"全體所選書卷匯歸" });
+}
+specs = specs.slice(0, n);
+var chain = ITEM_CHAINS[theme.name] || ITEM_GENERIC;
+var npcs = NPC_FEATURED[theme.name] || NPC_GENERIC;
+var baseMin = Math.floor(gameTime/n/5)*5 || Math.floor(gameTime/n);
+var chapters = specs.map(function(sp, i){
+var prevItem = i===0? "打散章名的信（起始道具）": chain[i-1];
+var getItem = sp.finale? "經綸藍圖（終章信物）": chain[i];
+var npcPool = (sp.book && NPC_FEATURED[sp.book]) ? NPC_FEATURED[sp.book] : npcs;
+var npc = npcPool[i % npcPool.length];
+var chName = sp.finale? "終章・經綸的終極完成": ("第" + "一二三四五"[i] + "章・" + sp.point.split("：")[0].split("——")[0]);
+return {
+idx:i+1, name:chName, point:sp.point, book:sp.book || "", finale:!!sp.finale,
+minutes: baseMin, prevItem:prevItem, getItem:getItem,
+unlock: i===0? "拆開起始信封、把打散的章名排回正確順序，向總關主核對後解鎖第一章": ("完成上一章任務、取得道具「" + prevItem + "」，由上一章關主在任務卡蓋章後解鎖"),
+task:"本站三個動作——①讀：全隊齊讀本章經文卡；②找：在本站範圍找出與本章真理點對應的線索物；③答：向關主答出本章問題。通過後取得道具「" + getItem + "」與下一章線索卡。",
+npc:{ name:npc[0], role:npc[1],
+open:"「歡迎來到『" + chName + "』。我是" + npc[0] + "，" + npc[1] + "。這一章，我們要一起經歷：『" + sp.point + "』。先把你們帶來的道具給我看——對了，就是這樣，我們開始。」",
+hint:"「給你們一個提示：答案不在我這裡，在經文卡裡。把『" + sp.point.split("：")[0] + "』那一段，再讀一次，慢慢讀。」",
+pass:"「做得好！你們已經抓到這一章的關鍵了。這是道具『" + getItem + "』，收好——下一章的門，要靠它才能開。往下一站出發吧！」",
+fail:"「沒關係，這一章本來就不容易。先深呼吸，回到經文卡，把任務再讀一遍——我一直在這裡，你們準備好，隨時再來挑戰。」",
+bridge:"「上一隊剛離開，下一隊正走過來——（對新到隊伍）歡迎！把道具準備好，我們馬上開始這一章。」",
+triggers:[
+{ cond:"隊伍出示前置道具「" + prevItem + "」", act:"驗證通過 → 唸開場白 → 交付本章任務卡，計時開始"},
+{ cond:"若無出示前置道具", rep:"「沒有帶著『" + prevItem + "』，這一章的門還不能開。回上一站確認你們的道具袋——我就在這裡等你們。」（補齊道具前只重複此句，不給其他提示）"},
+{ cond:"若無主動詢問關鍵問題（「這一章，主主要我們經歷什麼？」）", rep:"「你們還沒問我那個關鍵的問題。先問，我才能答。」（問出關鍵問題前只重複此句）"},
+{ cond:"若無呼求主名", rep:"「先停下來——經上說，凡呼求主名的，就必得救（羅十13）。帶著全隊一起呼求：『哦！主耶穌！』然後我們再繼續。」（全隊呼求主名之前只重複此句）"}
+]
+},
+judge:["全隊到齊且出示前置道具「" + prevItem + "」","經文卡由全隊齊讀完畢（不是一人讀完就算）","線索物找對，且能說出它與本章真理點的關係","本章問題答對（關鍵字命中即可，不要求逐字）","通過後親手在任務卡蓋章，並發放道具「" + getItem + "」"],
+contingency:["隊伍卡關超過 5 分鐘：主動給第一次提示（不扣分）；超過 10 分鐘給第二次提示並記錄，頒獎時註記。","答案錯誤：不說『錯』，說『接近了，再讀一次經文卡的最後一句』，引導重答。","隊伍提前完成且下一站壅塞：請隊伍在本站旁等候區齊唱一首詩歌，不放行超車。","道具遺失：不當場補發，引導隊伍回上一站向該站關主說明並領取備用道具（每隊全程限一次）。"]
+};
+});
+var diff = gameTime - chapters.reduce(function(a,c){ return a+c.minutes;},0);
+chapters[chapters.length-1].minutes += diff;
+var side = [
+{ name:"經文拼圖站", desc:"把本書卷的金句拼圖拼回完整，唸給駐站服事者聽。", pts:30},
+{ name:"福音邀請卡", desc:"每位隊員寫一張邀請卡，邀請一位朋友來下一次聚會，交回收集箱。", pts:30},
+{ name:"讚美詩歌站", desc:"全隊齊唱指定詩歌一節，唱完向駐站服事者報隊名。", pts:20},
+{ name:"見證速寫", desc:"每位隊員寫下今天最摸著的一句話（限 20 字內），貼上見證牆。", pts:20}
+].slice(0, theme.kind==="book"? 3: 3);
+return {
+chapters:chapters, side:side, perChapter:Math.round(gameTime/n),
+world:"這是一個從" + theme.title + "長出來的世界：『" + theme.theme + "』活動開始時，每隊會收到一封密封的信——信裡沒有說明書，只有被打散的章名。把章名排回正確的順序，就是你們今天的路線圖。沿著這條路，你們會遇見每一章的關主、收集關鍵道具" + (theme.isMulti ? "；各章分別取自不同書卷（" + theme.names.join("、") + "），像走過一卷又一卷書，" : "，") + "最後在終章匯合，看見" + (theme.isMulti ? "這些書卷共同" : "整卷書") + "指向的那件大事。",
+startLetter: chapters.map(function(c){ return scramble(c.name);}),
+chainDisplay: ["打散章名的信"].concat(chapters.map(function(c){ return c.getItem;})),
+squad: theme.isMulti ? ("跨卷尋道者小隊（" + theme.names.join("・") + "）") : (SQUAD_IDENTITY[theme.name] || ("《" + theme.name + "》尋道者小隊")),
+exchange:[],
+exchangeNote:"按所選書卷另訂"
+};
+}
+
+function renderRPG(p){
+var r = p.rpg, t = p.theme;
+var h = '<div class="rpg-wrap"><div class="rpg-head"><h3>RPG 專屬企劃・' + esc(t.title) + '</h3>'
++ '<p style="margin:4px 0 8px;">完整劇情規劃：世界觀、主線與支線任務、關卡關係圖、NPC 關主台詞稿、道具依賴鏈與關主手冊。</p></div><div class="rpg-body">';
+
+h += '<h4>世界觀／開場故事（主持人開場照唸）</h4><div class="world">' + esc(r.world) + '</div>'
++ '<p><strong>起始道具——一封信：</strong>每隊開場領到密封信封一只，內含打散的章名紙條：<br>「' + r.startLetter.map(esc).join("」　「") + '」<br>把章名排回正確順序、向總關主核對無誤，才解鎖第一章。信封與紙條全程保留，終章要繳回核對。</p>';
+
+h += '<h4>參加者角色</h4><p><strong>小隊身分：</strong>每一小隊同領一個身分——「' + esc(r.squad) + '」，全程以此身分行動；扮演只在同性別小隊內進行，不男女配對、不跨陣營組隊。</p>'
++ '<p><strong>隊內職分（同隊內自行分配）：</strong>領隊（對外與關主交涉）、保管員（負責道具袋）、讀經員（領全隊讀經文卡）、記錄員（保管任務卡與印記）、聯絡員（掌握時間與路線）。</p>';
+
+h += '<h4>時長 × 關數匹配檢查（一場只走一條主線）</h4>'
++ '<p>主線可用時間 ' + p.gameTime + ' 分鐘 ÷ 每關約 ' + r.perChapter + ' 分鐘 → 本企劃主線共 <strong>' + r.chapters.length + ' 關</strong>，落在建議的每關 15–25 分鐘，匹配。原則：一場只走<strong>一條完整劇情主線</strong>，不把多個劇情、多組關卡硬塞進同一時段；總時長更長時才加關，不夠長就減關，不壓縮每關的經歷時間。</p>';
+
+h += '<h4>關卡關係圖（前置・解鎖・分支・匯合）</h4><div class="flow">'
++ '<div class="fnode"><b>開場・拆信</b>起始道具：打散章名的信<br>解鎖：排回章名順序</div><div class="farrow">→</div>';
+r.chapters.forEach(function(c, i){
+h += '<div class="fnode' + (c.finale? ' end': '') + '"><b>' + esc(c.name) + '</b>前置道具：' + esc(c.prevItem) + '<br>取得：' + esc(c.getItem) + '</div>';
+if(i===0 && r.chapters.length>2) h += '<div class="farrow">→</div><div class="fnode side"><b>支線任務（分支）</b>任選完成，不影響通關，只賺任務點</div>';
+if(i < r.chapters.length-1) h += '<div class="farrow">→</div>';
+});
+h += '<div class="farrow">→</div><div class="fnode end"><b>匯合・收尾點題</b>全隊回終點，進入頒獎與真理收尾</div></div>'
++ '<p class="src">讀法：主線單向推進，前一章的道具就是下一章的鑰匙（道具依賴鏈：' + r.chainDisplay.map(esc).join(" → ") + '）；支線在第一章後開啟、終章前關閉，與主線平行，完成與否不影響通關，只影響任務點。</p>'
+     + '<p><strong>關卡互斥規則：</strong>①同一小隊同一時間只能進入一章，不可分兵同時佔兩關；②支線與終章互斥——任一隊進入終章，該隊所有支線立即關閉；③同站同時只容一隊，後到隊伍在站外等候區排隊，不擠入站內；④互斥分支（若該章設有二選一道具或路線）一旦選定，另一分支對該隊關閉，不可回頭重選。</p>';
+
+h += '<h4>主線任務（' + r.chapters.length + ' 章，依序完成）</h4>';
+r.chapters.forEach(function(c){
+h += '<div class="chapter"><h5>' + esc(c.name) + '（' + c.minutes + ' 分鐘）</h5>'
++ '<p><span class="lbl">對應' + (t.kind==="char"? "性格操練": "真理點") + '：</span>' + esc(c.point) + (c.book ? ' <span class="lbl">（本章出自《' + esc(c.book) + '》）</span>' : '') + '</p>'
++ '<p><span class="lbl">任務內容：</span>' + esc(c.task) + '</p>'
++ '<p><span class="lbl">前置道具：</span>' + esc(c.prevItem) + '｜<span class="lbl">本章取得：</span>' + esc(c.getItem) + '</p>'
++ '<p><span class="lbl">解鎖條件：</span>' + esc(c.unlock) + '</p></div>';
+});
+
+h += '<h4>支線任務（可選・加分・不影響通關）</h4>';
+r.side.forEach(function(s){
+h += '<div class="chapter"><h5>' + esc(s.name) + '（+' + s.pts + ' 任務點）</h5><p>' + esc(s.desc) + '</p></div>';
+});
+
+h += '<h4>兌換規則（按所選書卷另訂）</h4>'
++ '<p><strong>本卷兌換規則：按所選書卷另訂</strong>——產生企劃時留空待填，不預填、不自動套用任何既有兌換項目。請服事者依所選書卷與本次劇情另行填寫：兌換項目＿＿＿＿＿＿、所需條件／任務點＿＿＿＿＿＿、限制＿＿＿＿＿＿。</p>'
++ '<p class="src">道具管理：每站關主只發放該站道具，發放與回收都記在任務卡上；道具依賴鏈不可跳級——沒有前置道具，任何一章都不開門（見各關 NPC 觸發條件）。</p>';
+
+h += '<h4>NPC 關主（每關一位，台詞照唸）</h4>';
+r.chapters.forEach(function(c){
+var n = c.npc;
+h += '<div class="npc"><h5>' + esc(c.name) + '關主：' + esc(n.name) + '</h5><p class="role">身分：' + esc(n.role) + '</p><dl>'
++ '<dt>開場白</dt><dd>' + esc(n.open) + '</dd>'
++ '<dt>給提示</dt><dd>' + esc(n.hint) + '</dd>'
++ '<dt>過關台詞</dt><dd>' + esc(n.pass) + '</dd>'
++ '<dt>失敗安慰台詞</dt><dd>' + esc(n.fail) + '</dd>'
++ '<dt>串場台詞</dt><dd>' + esc(n.bridge) + '</dd></dl>'
++ '<p style="margin-top:10px;"><span class="lbl">觸發條件與若無則重複台詞：</span></p><table class="tl"><tr><th>條件</th><th>關主反應</th></tr>'
++ n.triggers.map(function(tr){ return '<tr><td>' + esc(tr.cond) + '</td><td>' + esc(tr.act || tr.rep) + '</td></tr>';}).join("") + '</table></div>';
+});
+
+h += '<h4>計分（完成分與排名分分開列）</h4><table class="tl"><tr><th>類別</th><th>項目</th><th>分數</th></tr>'
++ '<tr><td rowspan="2"><strong>完成分</strong>（做到了就給，與名次無關）</td><td>每完成一章主線</td><td>100 分／章（共 ' + (r.chapters.length*100) + ' 分）</td></tr>'
++ '<tr><td>全隊完成終章匯合</td><td>+50 分</td></tr>'
++ '<tr><td rowspan="2"><strong>排名分</strong>（依全程完成先後）</td><td>第 1／2／3 名完成全程</td><td>+300／+200／+100 分</td></tr>'
++ '<tr><td>其餘完賽隊伍</td><td>+50 分（完賽獎）</td></tr></table>'
++ '<p>總冠軍 = 完成分＋排名分合計；但<strong>完成分未拿滿的隊伍不列入排名分名次</strong>，先求完成、再求快。支線任務點不併入總分，只用於依本卷另訂的兌換規則兌換（兌換項目不預填）。頒獎時兩種分數分開公佈、分開頒獎（完成獎人人有機會，排名獎只給前三名）。</p>';
+
+h += '<h4>關主手冊（每關一頁，印給該站關主）</h4>';
+r.chapters.forEach(function(c){
+h += '<div class="handbook"><h5>' + esc(c.name) + '・關主手冊</h5>'
++ '<p><span class="lbl">本站道具：</span>任務卡（本章）、經文卡、線索物、印章、待發放道具「' + esc(c.getItem) + '」、備用道具一份。</p>'
++ '<p><span class="lbl">判斷標準：</span></p><ul>' + c.judge.map(function(j){ return '<li>' + esc(j) + '</li>';}).join("") + '</ul>'
++ '<p><span class="lbl">應變台詞：</span></p><ul>' + c.contingency.map(function(x){ return '<li>' + esc(x) + '</li>';}).join("") + '</ul>'
++ '<p><span class="lbl">界限提醒：</span>關主須與所服務的小隊同性別；男女之間不得有任何接觸；同性別組內互動不在此限。</p></div>';
+});
+
+h += '</div></div>';
+return h;
+}
+
+/* ================= 企劃純文字版（複製／下載） ================= */
+function planToText(p){
+var L = [];
+var od = editedOutline;
+L.push("# " + (od && od.title ? od.title : AGE_LABEL[state.age] + "・" + STYLE_LABEL[p.effStyle] + "套組企劃"));
+if(od){
+  L.push("\n## 企劃大綱（第二階段定稿）");
+  od.outline.forEach(function(x){ L.push("- " + x); });
+  L.push("\n## 流程（第二階段定稿）");
+  od.flow.forEach(function(x){ L.push("- " + x); });
+  L.push("\n## 條件簡述");
+}
+L.push("主題：" + p.theme.title + "｜場地：" + VENUE_LABEL[p.venue] + "｜總時長：" + p.T + " 分鐘｜" + scaleText(p.g));
+if(p.theme.isMulti && p.theme.names) L.push("所選書卷（複選 " + p.theme.names.length + " 卷）：" + p.theme.names.join("、") + "——不同關卡分別取自不同書卷的中心思想／真理點，經文任務來自不同書卷");
+L.push("主題主線：" + p.theme.theme);
+if(p.theme.kind==="book" && p.theme.books){
+  L.push("\n## 生命讀經重點（產生大綱前逐卷列出）");
+  L.push("本版真理點組合：第 " + ((p.variant||0)+1) + " 組（各卷要點交錯組合；重新產生會換一組）");
+  p.theme.books.forEach(function(b){
+    L.push("\n### 《" + b.name + "》");
+    L.push("中心思想：" + b.theme);
+    b.points.forEach(function(pt, pi){ L.push("- 真理要點 " + (pi+1) + "：" + pt); });
+    L.push(lifeSourceNote(b.name));
+  });
+}
+L.push("分組：" + groupText(p.g) + p.g.note);
+L.push("時間分配：介紹 " + p.intro + " 分鐘／遊戲主體 " + p.gameTime + " 分鐘／頒獎＋收尾 " + (p.awards+p.closingMin) + " 分鐘");
+var det = buildDetail(p);
+L.push("\n## 詳細內容（第三階段擴寫）");
+L.push("大地遊戲名稱：" + det.bigName);
+L.push("計分總則（依套組規則）：" + det.scoreNote);
+L.push("所需道具總清單：" + det.allProps.join("、"));
+det.stations.forEach(function(s){
+L.push("\n### 第" + s.idx + "關・" + s.name);
+L.push("規則：" + s.rules);
+L.push("經文：" + s.verse);
+L.push("所需道具：" + s.props.join("、"));
+L.push("本關分數：" + s.score);
+});
+L.push("\n## 流程時間軸");
+p.segs.forEach(function(s){ L.push("- " + fmtClock(s.from) + "–" + fmtClock(s.to) + "" + s.name + "（" + s.minutes + " 分鐘）" + (s.note? "｜" + s.note: ""));});
+if(p.rpg){
+var r = p.rpg;
+L.push("\n## RPG 專屬企劃");
+L.push("世界觀：" + r.world);
+L.push("起始道具：一封信，內含打散章名：" + r.startLetter.join("／"));
+L.push("小隊身分：" + r.squad);
+L.push("道具依賴鏈：" + r.chainDisplay.join(" → "));
+L.push("關卡互斥：一隊同時間只佔一關；支線與終章互斥（進入終章支線關閉）；同站同時只容一隊；互斥分支選定後不回頭。");
+L.push("時長×關數：主線 " + p.gameTime + " 分鐘，每關約 " + r.perChapter + " 分鐘，共 " + r.chapters.length + " 關（單一劇情主線）");
+r.chapters.forEach(function(c){
+L.push("\n### " + c.name + "（" + c.minutes + " 分鐘）");
+L.push("真理點：" + c.point);
+L.push("任務：" + c.task);
+L.push("前置道具：" + c.prevItem + "｜取得：" + c.getItem + "｜解鎖：" + c.unlock);
+L.push("NPC：" + c.npc.name + "（" + c.npc.role + "）");
+L.push("開場白：" + c.npc.open); L.push("提示：" + c.npc.hint); L.push("過關：" + c.npc.pass); L.push("失敗安慰：" + c.npc.fail); L.push("串場：" + c.npc.bridge);
+c.npc.triggers.forEach(function(tr){ L.push("觸發" + (tr.act || tr.rep));});
+L.push("判斷標準：" + c.judge.join("；"));
+L.push("應變：" + c.contingency.join("；"));
+});
+L.push("\n支線任務：" + r.side.map(function(s){ return s.name + "（+" + s.pts + " 任務點）";}).join("、"));
+L.push("兌換規則：按所選書卷另訂（產生企劃時留空待填，不預填任何既有兌換項目）");
+L.push("計分：完成分——每章 100 分（共 " + (r.chapters.length*100) + " 分）＋終章匯合 50 分；排名分——第 1／2／3 名 +300／+200／+100，其餘完賽 +50；完成分未滿不列入排名名次。");
+} else {
+L.push("\n## 遊戲明細");
+p.games.forEach(function(gm){
+L.push("\n### " + gm.name + "（編號 " + gm.id + "）");
+L.push("目的：" + gm.purpose); L.push("道具：" + gm.props.join("、")); L.push("規則：" + gm.rules);
+L.push("步驟：" + gm.steps.join(" → ")); L.push("主持稿：" + gm.script); L.push("計分：" + gm.scoring);
+L.push("界限檢查：" + gm.boundary); L.push("變化版：" + gm.variation);
+});
+}
+if(p.compete){
+var cp2 = p.compete;
+L.push("\n## 團隊競賽專屬模板（模式化 8 關輪轉）");
+L.push("組裝方式：只用邏輯模式隨機組合（8 關輪轉、節奏、計分、防等、分組、書卷大綱對應關卡）；舊遊戲的完整關卡內容不在企劃中。");
+L.push("時間配比：150 分鐘範例＝介紹 10／闖關 120／頒獎收尾 20；本企劃 " + p.T + " 分鐘＝介紹 " + p.intro + "／闖關 " + p.gameTime + "／頒獎＋收尾 " + (p.awards+p.closingMin) + "，時間軸連續無空白。");
+L.push("輪轉：8 關，每輪 " + cp2.roundMin + " 分鐘（遊玩 7–8 分鐘＋換站緩衝），每組每關各玩一次。");
+cp2.stations.forEach(function(s){ L.push("- 第" + s.idx + "關【" + s.name + "】" + s.type + "｜對應大綱：" + s.point + (s.book ? "（本關出自《" + s.book + "》）" : "") + "｜模式：" + s.pattern + "｜計分：" + s.score); });
+L.push("統一計分：每關 1／3／5 分，8 關最高 40 分；對戰型勝 5 負 3；單隊型按區間換算（區間不重疊）。防等規則：對戰關等候 3 分鐘無對手，改單隊計分直接開始。分組模式：男女分開，範例為 B／S 各 6 組、每組 15–19 人。");
+}
+if(p.coop){
+L.push("\n## 合作闖關專屬模板（模式化）");
+L.push("核心邏輯：全體建造（不淘汰、全員完成才通關）、三階段材料升級（基本材料→升級材料→完成材料）、線索分散（每站只持有一部分線索，須彙整）、防卡關（第三組／支援站可選材料或線索求援）、角色分工（申言者負責說出該站真理／性格重點，寶庫管理者負責材料與道具保管）。");
+p.games.forEach(function(gm, i){ L.push("- 闖關站 " + (i+1) + "：" + gm.name + "（本站持有線索 " + (i+1) + "／" + p.games.length + "）"); });
+}
+L.push("\n## 收尾");
+if(state.age==="child"){
+L.push(p.theme.kind==="char"? "性格「" + p.theme.name + "」：" + p.theme.theme + " " + CHAR_MAP[p.theme.name].scene + "（出處：台灣福音書房《性格三十點》）": p.theme.theme + " 金句：" + p.theme.verse);
+} else {
+L.push("點題核心：神永遠的經綸——神把自己分賜到人裡面；神聖啟示的高峰——神成為人，使人在生命和性情上（不在神格上）成為神，終極完成於新耶路撒冷。出處：台灣福音書房書報、水流職事站特會訓練信息、恢復本聖經。不自行解讀。");
+}
+L.push("\n## 界限檢查：男女分組競賽（A 案）——先分男女再分小隊、無男女混合組、男女之間零肢體接觸（同性別組內不在此限）、NPC／關主與所服務小隊同性別、併組或對戰須為同性別兩組。");
+return L.join("\n");
+}
+
+/* ================= Excel：各關配搭人位表 ================= */
+/* 依據：第一階段規模／總人數／每組人數範圍／分組數 ＋ 第三階段跑動產出的詳細內容（buildDetail，
+   與畫面「詳細內容」、企劃全文同一份來源），並以第二階段定稿大綱的題目為表名依據。 */
+function staffingScale(p){
+  var t = p.g.total;
+  if(t <= 20) return { key:"small", label:"小型（20 人以下）", zones:1, zoneNote:"單區進行，不分站平行", desc:"人數少，各關以關主為核心，副手只在複雜關卡配置，計分由關主或副手兼任，攝影與機動由全場共用人員輪替。" };
+  if(t <= 60) return { key:"medium", label:"中型（21–60 人）", zones:1, zoneNote:"單區輪轉進行", desc:"各關標準配置關主＋副手，競賽／RPG／問答型關卡另設計分，動線型關卡視場地設交管，攝影與機動由全場共用人員支援。" };
+  if(t < 100) return { key:"largeS", label:"大型（61 人以上）・縮小版（61–99 人）", zones:1, zoneNote:"單區進行，熱門關卡加副手消化排隊", desc:"採大型縮小版：關數與分站不擴張，各關加厚人位——關主＋副手＋計分齊備，動線／對戰關另設交管引導排隊，全場共用人員增至兩名機動。" };
+  return { key:"largeXL", label:"大型（100 人以上）・分站平行", zones:2, zoneNote:"分站平行：男生區、女生區各設一站、同時進行", desc:"100 人以上分站平行：每一關在男生區與女生區各設一站同時進行，人位按兩區計算；兩區關主性別須與該區小隊相同（男生區弟兄、女生區姊妹）。" };
+}
+function computeStaffing(p){
+  var d = buildDetail(p);
+  var sc = staffingScale(p);
+  var g = p.g;
+  var groupCount = g.hasSplit ? (g.boys.length + g.girls.length) : (g.all ? g.all.length : 0);
+  var outdoorVenue = (p.venue === "grass" || p.venue === "field" || p.venue === "mixed");
+  var rows = d.stations.map(function(st, i){
+    var comp = (p.compete && p.compete.stations[i]) ? p.compete.stations[i] : null;
+    var rpgCh = (p.rpg && p.rpg.chapters[i]) ? p.rpg.chapters[i] : null;
+    var gm = (!p.compete && !p.rpg && p.games[i]) ? p.games[i] : null;
+    var hay = st.name + " " + st.rules + " " + (comp ? comp.type + " " + comp.pattern : "") + (gm ? gm.rules : "");
+    var isDuel = /對戰/.test(hay);
+    var isBuild = /建造|拼圖|疊|拼合|拼組/.test(hay);
+    var isQuiz = /問答|記憶|搶答|配對/.test(hay);
+    var isMovement = /接力|傳遞|穿越|巡禮|巡訪|路線|尋寶|跑站|採集|找/.test(hay);
+    var hasManyProps = st.props.length >= 4;
+    var isFinale = !!(rpgCh && rpgCh.finale);
+    var npc = rpgCh ? (rpgCh.npc.name + "（" + rpgCh.npc.role + "）") : "關主（待指派）";
+    var vice, score, traffic;
+    if(sc.key === "small"){
+      vice = (isDuel || isBuild || hasManyProps || isFinale) ? 1 : 0;
+      score = 0; traffic = 0;
+    } else if(sc.key === "medium"){
+      vice = 1;
+      score = (p.effStyle === "compete" || p.effStyle === "rpg" || isQuiz || isDuel) ? 1 : 0;
+      traffic = (isMovement && outdoorVenue) ? 1 : 0;
+    } else if(sc.key === "largeS"){
+      vice = (isDuel || isBuild || isMovement) ? 2 : 1;
+      score = 1;
+      traffic = (isMovement || isDuel) ? 1 : 0;
+    } else { /* largeXL：每區一份人位 */
+      vice = isDuel ? 2 : 1;
+      score = 1;
+      traffic = (isMovement || isDuel) ? 1 : 0;
+    }
+    var roles = [{ role:"關主／NPC", n:1, duty:"主持本關、說明規則、判定過關與給分" + (rpgCh ? "；照 NPC 台詞稿帶領本章" : "") }];
+    if(vice > 0) roles.push({ role:"副手／助手", n:vice, duty:"協助發放與回收道具、帶隊操作、照顧排隊隊伍" });
+    if(score > 0) roles.push({ role:"計分／紀錄", n:score, duty:"記錄本關分數與過關印記，交總計分彙總" });
+    else roles.push({ role:"計分／紀錄", n:0, duty:"由關主（或副手）兼任，不另占人位" });
+    if(traffic > 0) roles.push({ role:"交管／引導", n:traffic, duty:"維持本站動線、排隊秩序與換站引導" });
+    var perStation = roles.reduce(function(a, r){ return a + r.n; }, 0);
+    var roleText = roles.filter(function(r){ return r.n > 0; }).map(function(r){ return r.role + "×" + r.n; }).join("、");
+    var dutyText = roles.map(function(r){ return r.role + "：" + r.duty; }).join("；");
+    var notes = [];
+    notes.push("關主須與所服務小隊同性別");
+    if(sc.zones === 2) notes.push("本關兩區各設一站同時進行，兩區各配一份人位");
+    if(isDuel) notes.push("對戰關：等候 3 分鐘無對手，改單隊計分（防等規則），交管／副手協助改制");
+    if(isMovement) notes.push("動線型關卡：全程步行不奔跑，站外預留排隊區");
+    if(hasManyProps) notes.push("道具較多（" + st.props.length + " 項），開場前由副手先清點");
+    if(isFinale) notes.push("終章匯合關：需與總控保持聯繫，確認各隊到齊才開始");
+    if(sc.key === "small") notes.push("小型規模：攝影、機動由全場共用人員輪替，不另占本站人位");
+    return { idx:st.idx, name:st.name, npc:npc, roles:roles, roleText:roleText, dutyText:dutyText,
+             perStation:perStation, zones:sc.zones, subtotal:perStation * sc.zones,
+             rules:st.rules, verse:st.verse, props:st.props.join("、"), score:st.score, note:notes.join("；") };
+  });
+  var stationTotal = rows.reduce(function(a, r){ return a + r.subtotal; }, 0);
+  var hostTotal = d.stations.length * sc.zones;
+  var photoN = (sc.key === "small" || sc.key === "medium") ? 1 : 2;
+  var shared = [
+    { role:"總控／主持人", n:1, duty:"全場流程總控、開場說明、頒獎與收尾帶領、異常狀況決策", note:"全程不兼任單一關主" },
+    { role:"總計分／紀錄", n:(sc.zones === 2 ? 2 : 1), duty:"彙總各關分數、核對總表、公佈名次", note:(sc.zones === 2 ? "兩區各 1 人，再互相核對" : "") },
+    { role:"攝影紀錄", n:photoN, duty:"輪拍各關、團隊合照與活動紀錄", note:(photoN === 2 ? "兩區或動線兩端各 1 人" : "各關不另設攝影，由此人位輪拍") },
+    { role:"醫護／安全", n:(sc.zones === 2 ? 2 : 1), duty:"保管急救包、處理身體不適、巡視場地安全", note:(sc.zones === 2 ? "兩區各 1 人" : "") },
+    { role:"機動支援", n:(sc.key === "small" ? 0 : sc.key === "medium" ? 1 : 2), duty:"補位請假或壅塞的關卡、補送道具、支援卡關隊伍", note:(sc.key === "small" ? "小型規模不另設，由總控調度" : "") },
+    { role:"場地交管／引導", n:((outdoorVenue || sc.key === "largeS" || sc.zones === 2) ? (sc.zones === 2 ? 2 : 1) : 0), duty:"集合點、換站動線與出入口引導", note:((outdoorVenue || sc.zones === 2) ? "動線節點站位" : "室內小場地不另設") }
+  ].filter(function(r){ return r.n > 0; });
+  var sharedTotal = shared.reduce(function(a, r){ return a + r.n; }, 0);
+  return { detail:d, scale:sc, rows:rows, groupCount:groupCount,
+           stationTotal:stationTotal, hostTotal:hostTotal, shared:shared, sharedTotal:sharedTotal,
+           grandTotal:stationTotal + sharedTotal };
+}
+
+/* ---- 最小 XLSX 產生器（stored zip，無外部函式庫） ---- */
+function xesc(s){ return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+var CRC_TABLE = (function(){ var t = []; for(var n = 0; n < 256; n++){ var c = n; for(var k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1); t[n] = c >>> 0; } return t; })();
+function crc32(bytes){ var c = 0xFFFFFFFF; for(var i = 0; i < bytes.length; i++) c = CRC_TABLE[(c ^ bytes[i]) & 0xFF] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+function zipStored(files){
+  var enc = new TextEncoder(), chunks = [], central = [], offset = 0;
+  var now = new Date();
+  var dosTime = ((now.getHours() << 11) | (now.getMinutes() << 5) | Math.floor(now.getSeconds() / 2)) & 0xFFFF;
+  var dosDate = (((now.getFullYear() - 1980) << 9) | ((now.getMonth() + 1) << 5) | now.getDate()) & 0xFFFF;
+  files.forEach(function(f){
+    var nameB = enc.encode(f.name), data = (typeof f.data === "string") ? enc.encode(f.data) : f.data;
+    var crc = crc32(data), lh = new DataView(new ArrayBuffer(30));
+    lh.setUint32(0, 0x04034b50, true); lh.setUint16(4, 20, true); lh.setUint16(6, 0x0800, true);
+    lh.setUint16(8, 0, true); lh.setUint16(10, dosTime, true); lh.setUint16(12, dosDate, true);
+    lh.setUint32(14, crc, true); lh.setUint32(18, data.length, true); lh.setUint32(22, data.length, true);
+    lh.setUint16(26, nameB.length, true); lh.setUint16(28, 0, true);
+    chunks.push(new Uint8Array(lh.buffer), nameB, data);
+    var ch = new DataView(new ArrayBuffer(46));
+    ch.setUint32(0, 0x02014b50, true); ch.setUint16(4, 20, true); ch.setUint16(6, 20, true); ch.setUint16(8, 0x0800, true);
+    ch.setUint16(10, 0, true); ch.setUint16(12, dosTime, true); ch.setUint16(14, dosDate, true);
+    ch.setUint32(16, crc, true); ch.setUint32(20, data.length, true); ch.setUint32(24, data.length, true);
+    ch.setUint16(28, nameB.length, true); ch.setUint32(42, offset, true);
+    central.push(new Uint8Array(ch.buffer), nameB);
+    offset += 30 + nameB.length + data.length;
+  });
+  var cdSize = central.reduce(function(a, c){ return a + c.length; }, 0);
+  var end = new DataView(new ArrayBuffer(22));
+  end.setUint32(0, 0x06054b50, true); end.setUint16(8, files.length, true); end.setUint16(10, files.length, true);
+  end.setUint32(12, cdSize, true); end.setUint32(16, offset, true);
+  chunks = chunks.concat(central, [new Uint8Array(end.buffer)]);
+  var total = chunks.reduce(function(a, c){ return a + c.length; }, 0), out = new Uint8Array(total), pos = 0;
+  chunks.forEach(function(c){ out.set(c, pos); pos += c.length; });
+  return out;
+}
+function colLetter(n){ var s = ""; n++; while(n > 0){ var m = (n - 1) % 26; s = String.fromCharCode(65 + m) + s; n = Math.floor((n - 1) / 26); } return s; }
+/* cell: {v, n:true=數字, s:styleIndex}；row: {cells:[], h:高度} */
+function sheetXml(rows, cols, merges, freezeRows){
+  var x = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">';
+  x += '<sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><pageSetup orientation="landscape" paperSize="9" fitToWidth="1" fitToHeight="0"/>';
+  if(freezeRows) x += '<sheetViews><sheetView workbookViewId="0"><pane ySplit="' + freezeRows + '" topLeftCell="A' + (freezeRows + 1) + '" activePane="bottomLeft" state="frozen"/><selection pane="bottomLeft" activeCell="A' + (freezeRows + 1) + '" sqref="A' + (freezeRows + 1) + '"/></sheetView></sheetViews>';
+  x += '<cols>' + cols.map(function(w, i){ return '<col min="' + (i + 1) + '" max="' + (i + 1) + '" width="' + w + '" customWidth="1"/>'; }).join("") + '</cols>';
+  x += '<sheetData>';
+  rows.forEach(function(r, ri){
+    x += '<row r="' + (ri + 1) + '"' + (r.h ? ' ht="' + r.h + '" customHeight="1"' : '') + '>';
+    (r.cells || []).forEach(function(c, ci){
+      if(!c) return;
+      var ref = colLetter(ci) + (ri + 1), st = (c.s != null ? ' s="' + c.s + '"' : '');
+      if(c.n) x += '<c r="' + ref + '"' + st + '><v>' + c.v + '</v></c>';
+      else if(c.v === "" || c.v == null) x += '<c r="' + ref + '"' + st + '/>';
+      else x += '<c r="' + ref + '"' + st + ' t="inlineStr"><is><t xml:space="preserve">' + xesc(c.v) + '</t></is></c>';
+    });
+    x += '</row>';
+  });
+  x += '</sheetData>';
+  if(merges && merges.length) x += '<mergeCells count="' + merges.length + '">' + merges.map(function(m){ return '<mergeCell ref="' + m + '"/>'; }).join("") + '</mergeCells>';
+  x += '</worksheet>';
+  return x;
+}
+var XLSX_STYLES = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
+  + '<fonts count="4"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font><font><b/><sz val="16"/><color rgb="FF0C4232"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts>'
+  + '<fills count="5"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF14604A"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFDCEBE2"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFFBEED3"/></patternFill></fill></fills>'
+  + '<borders count="2"><border><left/><right/><top/><bottom/></border><border><left style="thin"><color rgb="FFB9C9BE"/></left><right style="thin"><color rgb="FFB9C9BE"/></right><top style="thin"><color rgb="FFB9C9BE"/></top><bottom style="thin"><color rgb="FFB9C9BE"/></bottom></border></borders>'
+  + '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>'
+  + '<cellXfs count="9">'
+  + '<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>'
+  + '<xf numFmtId="0" fontId="2" fillId="3" borderId="0" xfId="0" applyFont="1" applyFill="1"><alignment vertical="center"/></xf>'
+  + '<xf numFmtId="0" fontId="0" fillId="3" borderId="0" xfId="0" applyFill="1"><alignment vertical="center" wrapText="1"/></xf>'
+  + '<xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>'
+  + '<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1"><alignment vertical="top" wrapText="1"/></xf>'
+  + '<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1"><alignment horizontal="center" vertical="top" wrapText="1"/></xf>'
+  + '<xf numFmtId="0" fontId="3" fillId="4" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1"><alignment vertical="center" wrapText="1"/></xf>'
+  + '<xf numFmtId="0" fontId="3" fillId="4" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1"><alignment horizontal="center" vertical="center"/></xf>'
+  + '<xf numFmtId="0" fontId="3" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1"><alignment vertical="top" wrapText="1"/></xf>'
+  + '</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
+
+function buildStaffingWorkbook(p, od){
+  var st = computeStaffing(p);
+  var d = st.detail, sc = st.scale, g = p.g;
+  var title = (od && od.title ? od.title : d.bigName);
+  /* ---------- 工作表 1：各關配搭人位表 ---------- */
+  var NC = 14;
+  function blankRow(style){ var cs = []; for(var i = 0; i < NC; i++) cs.push({ v:"", s:style }); return cs; }
+  var rows1 = [];
+  var t1 = blankRow(1); t1[0] = { v:d.bigName + "・各關配搭人位表", s:1 }; rows1.push({ cells:t1, h:30 });
+  var info = "規模：" + sc.label + "｜總人數：" + g.total + " 人｜每組人數範圍：" + g.lo + "–" + g.hi + " 人｜總組數：" + st.groupCount + " 組｜分站方式：" + sc.zoneNote + "｜企劃題目：" + title;
+  var t2 = blankRow(2); t2[0] = { v:info, s:2 }; rows1.push({ cells:t2, h:30 });
+  var heads = ["關次", "關名", "關主／NPC", "需要的人位", "每站建議人數", "平行分站數", "本關人數小計", "實際配搭人員姓名（待填）", "職責", "規則摘要", "經文", "所需道具", "本關分數", "備註"];
+  rows1.push({ cells:heads.map(function(hd){ return { v:hd, s:3 }; }), h:32 });
+  st.rows.forEach(function(r){
+    rows1.push({ h:72, cells:[
+      { v:r.idx, n:true, s:5 }, { v:r.name, s:4 }, { v:r.npc, s:4 }, { v:r.roleText, s:4 },
+      { v:r.perStation, n:true, s:5 }, { v:r.zones, n:true, s:5 }, { v:r.subtotal, n:true, s:5 },
+      { v:"", s:4 }, { v:r.dutyText, s:4 }, { v:r.rules, s:4 }, { v:r.verse, s:4 },
+      { v:r.props, s:4 }, { v:r.score, s:4 }, { v:r.note, s:4 }
+    ]});
+  });
+  var tot = blankRow(6); tot[0] = { v:"合計（各關人位小計加總）", s:6 }; tot[6] = { v:st.stationTotal, n:true, s:7 };
+  tot[8] = { v:"關主總人數 " + st.hostTotal + " 人（每站 1 位關主" + (sc.zones === 2 ? " × 兩區" : "") + "）", s:6 };
+  rows1.push({ cells:tot, h:24 });
+  var grand = blankRow(6); grand[0] = { v:"全體配搭總人數（各關小計 ＋ 全場共用人員 " + st.sharedTotal + " 人，詳見總表）", s:6 }; grand[6] = { v:st.grandTotal, n:true, s:7 };
+  rows1.push({ cells:grand, h:24 });
+  var sheet1 = sheetXml(rows1, [7, 26, 22, 30, 11, 11, 11, 24, 44, 44, 36, 30, 26, 40], ["A1:N1", "A2:N2", "A" + (rows1.length - 1) + ":F" + (rows1.length - 1), "A" + rows1.length + ":F" + rows1.length], 3);
+  /* ---------- 工作表 2：總表 ---------- */
+  var rows2 = [];
+  function infoRow(label, value){ var cs = [{ v:label, s:8 }, { v:value, s:4 }, { v:"", s:4 }, { v:"", s:4 }]; rows2.push({ cells:cs, h:30 }); }
+  var tt = [{ v:"總表・" + d.bigName, s:1 }, { v:"", s:1 }, { v:"", s:1 }, { v:"", s:1 }]; rows2.push({ cells:tt, h:30 });
+  infoRow("大地遊戲名稱", d.bigName);
+  infoRow("企劃題目（第二階段定稿）", title);
+  infoRow("對象／主題／場地", AGE_LABEL[state.age] + "｜" + p.theme.title + "｜" + VENUE_LABEL[p.venue]);
+  if(p.theme.isMulti && p.theme.names) infoRow("所選書卷（複選）", p.theme.names.length + " 卷：" + p.theme.names.join("、") + "（各關經文欄分別標出本關出自哪一卷）");
+  infoRow("總時長", p.T + " 分鐘（主體 " + p.gameTime + " 分鐘）");
+  infoRow("規模判定", sc.label);
+  infoRow("規模說明", sc.desc);
+  infoRow("總人數", g.total + " 人" + (g.note || ""));
+  infoRow("每組人數範圍", g.lo + "–" + g.hi + " 人一組");
+  infoRow("分組結果", groupText(g));
+  infoRow("總組數", st.groupCount + " 組");
+  infoRow("總關數", d.stations.length + " 關");
+  infoRow("關主總人數", st.hostTotal + " 人");
+  infoRow("各關配搭人數小計", st.stationTotal + " 人");
+  infoRow("全場共用配搭人數", st.sharedTotal + " 人");
+  infoRow("全體配搭總人數", st.grandTotal + " 人");
+  infoRow("分站方式", sc.zoneNote);
+  infoRow("界限提醒", "先分男女兩大陣營、再於同性別內分小隊；關主須與所服務小隊同性別；男女之間零肢體接觸（同性別組內不在此限）。");
+  rows2.push({ cells:[{ v:"", s:4 }, { v:"", s:4 }, { v:"", s:4 }, { v:"", s:4 }], h:10 });
+  rows2.push({ cells:[{ v:"全場共用人員・角色", s:3 }, { v:"職責", s:3 }, { v:"人數", s:3 }, { v:"備註", s:3 }], h:28 });
+  st.shared.forEach(function(r){
+    rows2.push({ cells:[{ v:r.role, s:4 }, { v:r.duty, s:4 }, { v:r.n, n:true, s:5 }, { v:r.note, s:4 }], h:30 });
+  });
+  rows2.push({ cells:[{ v:"全場共用人員合計", s:6 }, { v:"", s:6 }, { v:st.sharedTotal, n:true, s:7 }, { v:"已計入全體配搭總人數", s:6 }], h:24 });
+  var merges2 = ["A1:D1"];
+  rows2.forEach(function(r, i){ if(r.cells[0].s === 8) merges2.push("B" + (i + 1) + ":D" + (i + 1)); });
+  var sheet2 = sheetXml(rows2, [30, 62, 10, 44], merges2, 1);
+  /* ---------- 組裝 XLSX ---------- */
+  var files = [
+    { name:"[Content_Types].xml", data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/worksheets/sheet2.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>' },
+    { name:"_rels/.rels", data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>' },
+    { name:"xl/workbook.xml", data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="各關配搭人位表" sheetId="1" r:id="rId1"/><sheet name="總表" sheetId="2" r:id="rId2"/></sheets></workbook>' },
+    { name:"xl/_rels/workbook.xml.rels", data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet2.xml"/><Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>' },
+    { name:"xl/styles.xml", data:XLSX_STYLES },
+    { name:"xl/worksheets/sheet1.xml", data:sheet1 },
+    { name:"xl/worksheets/sheet2.xml", data:sheet2 }
+  ];
+  return zipStored(files);
+}
+
+/* ================= Word 檔（供設計者上傳自己的 Google 轉成文件） ================= */
+function buildWordHtml(){
+  var body = "";
+  lastPlanText.split("\n").forEach(function(ln){
+    if(/^# /.test(ln)) body += "<h1>" + esc(ln.slice(2)) + "</h1>";
+    else if(/^## /.test(ln)) body += "<h2>" + esc(ln.slice(3)) + "</h2>";
+    else if(/^### /.test(ln)) body += "<h3>" + esc(ln.slice(4)) + "</h3>";
+    else if(/^- /.test(ln)) body += "<p style='margin:4px 0 4px 20px;'>• " + esc(ln.slice(2)) + "</p>";
+    else if(ln.trim()==="") body += "";
+    else body += "<p style='margin:4px 0;'>" + esc(ln) + "</p>";
+  });
+  return "<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word'><head><meta charset='utf-8'><title>" + esc(lastPlanName) + "</title>"
+    + "<style>body{font-family:'Noto Sans TC','Microsoft JhengHei',sans-serif;line-height:1.7;font-size:12pt;}h1{font-size:20pt;margin:0 0 12px;}h2{font-size:15pt;margin:22px 0 8px;}h3{font-size:13pt;margin:16px 0 6px;}</style></head><body>" + body + "</body></html>";
+}
+
+/* ================= 下載與複製 ================= */
+function download(name, content, type){
+var blob = new Blob(["\ufeff" + content], { type:(type||"text/plain") + ";charset=utf-8"});
+var a = document.createElement("a");
+a.href = URL.createObjectURL(blob); a.download = name;
+document.body.appendChild(a); a.click();
+setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove();}, 400);
+}
+function copyText(txt){
+if(navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(txt).then(function(){ return true;}, function(){ return fallbackCopy(txt);});
+return Promise.resolve(fallbackCopy(txt));
+}
+function fallbackCopy(txt){
+var ta=document.createElement("textarea"); ta.value=txt; ta.style.position="fixed"; ta.style.opacity="0";
+document.body.appendChild(ta); ta.select();
+var ok=false; try{ ok=document.execCommand("copy");}catch(e){ ok=false;}
+ta.remove(); return ok;
+}
+
+</script>
+</body>
+<script>
+/* ================= 團隊競賽專屬模板（模式化） ================= */
+/* 原則：只用邏輯模式，不把任何舊遊戲的完整規則／台詞／道具清單寫死進網頁；
+   關卡槽位由「模式角色 × 所選書卷大綱」隨機組合。 */
+var COMPETE_PATTERNS = [
+  { key:"observe", name:"觀察・全員參與關", type:"單隊型",
+    pattern:"帶領者做動作、全員跟隨、偵察者找人。模式要求：全組分兩圈同時進行，人人有角色（帶領／跟隨／偵察輪換），不讓任何人閒置。",
+    score:"依完成時間換算：≤3 分鐘 5 分；>3–5 分鐘 3 分；>5 分鐘 1 分（區間不重疊）" },
+  { key:"memory", name:"經文記憶關", type:"單隊型",
+    pattern:"全組合作把本關對應大綱的金句依序排回或接龍唸完，靠記憶與分工，不靠個人表演。",
+    score:"依正確率換算：全對 5 分；錯 1–2 處 3 分；錯 3 處以上 1 分（區間不重疊）" },
+  { key:"prop-pass", name:"傳遞穿越關", type:"單隊型",
+    pattern:"傳遞或穿越類動作的模式：全組依序以傳遞、穿越等動作把任務物送達目標；同性別組內可有牽手、擊掌等接觸型玩法，唯一檢查點是併組或對戰必須同性別兩組，男女之間不接觸、不配對。",
+    score:"依全組完成時間換算：≤6 分鐘 5 分；>6–8 分鐘 3 分；>8 分鐘 1 分（區間不重疊）" },
+  { key:"duel-quiz", name:"對戰問答關", type:"對戰型",
+    pattern:"兩組同場搶答對戰，題目出自本關對應的書卷大綱。防等規則：等候 3 分鐘無對手到場，立即改按單隊型區間計分、直接開始，不空等。",
+    score:"對戰型：勝 5 分、負 3 分；啟動防等改單隊計分時：答對 ≥80% 5 分；50–79% 3 分；<50% 1 分" },
+  { key:"duel-build", name:"對戰建造關", type:"對戰型",
+    pattern:"兩組同時進行同一建造／拼組任務，先完成且正確者勝。防等規則：等候 3 分鐘無對手到場，立即改單隊型計時計分、直接開始。",
+    score:"對戰型：勝 5 分、負 3 分；啟動防等改單隊計分時：≤6 分鐘完成 5 分；>6–8 分鐘 3 分；未完成 1 分" },
+  { key:"relay", name:"傳遞接力關", type:"單隊型",
+    pattern:"全組輪流以道具（托盤／夾子）傳遞任務物到對面收集點，一人一趟、依序輪換，全員都要上場。",
+    score:"依正確送達數換算：≥12 件 5 分；8–11 件 3 分；≤7 件 1 分（區間不重疊）" },
+  { key:"coop-build", name:"合作建造關", type:"單隊型",
+    pattern:"全組分工合作完成一個建造目標，人人有分工角色，缺一不可，操練身體的配搭。",
+    score:"依完成時間換算：≤6 分鐘 5 分；>6–8 分鐘 3 分；>8 分鐘 1 分（區間不重疊）" },
+  { key:"report", name:"彙報分享關", type:"單隊型",
+    pattern:"全組把前面各關經歷的大綱重點彙整成 1 分鐘彙報，輪流發言，人人開口。",
+    score:"全員發言且有經文出處 5 分；有經文出處但未全員發言 3 分；未完成彙報 1 分" }
+];
+var COMPETE_PROPS = {
+  "observe":["動作提示卡","計時器","計分板"],
+  "memory":["金句卡","計分板"],
+  "prop-pass":["任務物","收集箱","計時器"],
+  "duel-quiz":["題目卡","搶答鈴","計分板"],
+  "duel-build":["建造材料包","計時器","計分板"],
+  "relay":["托盤或夾子","任務物","收集點標記牌"],
+  "coop-build":["建造材料包","任務圖","計時器"],
+  "report":["彙報板","計分板"]
+};
+function buildCompete(theme, gameTime){
+  /* 關卡順序每次打散：重新產生時八關的先後、每關對應的真理點都會換，不再是固定順序的舊表 */
+  var pats = shuffle(COMPETE_PATTERNS.slice());
+  var stations = pats.map(function(pt, i){
+    var pi = (i + regenCount) % theme.points.length;
+    return { idx:i+1, name:pt.name, type:pt.type, pattern:pt.pattern, score:pt.score,
+             props: COMPETE_PROPS[pt.key] || ["任務卡","計分板"],
+             point: theme.points[pi],
+             book: theme.pointBooks ? theme.pointBooks[pi % theme.pointBooks.length] : theme.name };
+  });
+  return { stations:stations, rounds:8, roundMin:Math.max(8, Math.round(gameTime/8)) };
+}
+function renderCompete(p){
+  var cp = p.compete;
+  var h = '<section class="block"><h3>團隊競賽專屬模板<span class="tag">模式化・8 關輪轉</span></h3>'
+    + '<p><strong>組裝方式：</strong>本模板只用<strong>邏輯模式</strong>（關數、節奏、計分、防等、分組、書卷大綱對應關卡）隨機組合；舊遊戲的完整關卡規則、台詞與道具清單不放進企劃。</p>'
+    + '<div class="kv">'
+    + '<div><b>總時長配比（範例模式）</b>150 分鐘＝介紹 10／闖關 120／頒獎收尾 20。本企劃 ' + p.T + ' 分鐘＝介紹 ' + p.intro + '／闖關 ' + p.gameTime + '／頒獎＋收尾 ' + (p.awards+p.closingMin) + '，時間軸連續、無空白時段。</div>'
+    + '<div><b>關卡節奏</b>共 8 關，每關遊玩 7–8 分鐘，每組每關各玩一次；每輪 ' + cp.roundMin + ' 分鐘（含換站緩衝），共 ' + cp.rounds + ' 輪輪轉。</div>'
+    + '<div><b>分組模式</b>男女分開：範例模式為男生組（B）／女生組（S）各 6 組、每組 15–19 人；實際分組依上方「分組結果」與操作者所選範圍為準，站點容納人數按組人數調整。</div>'
+    + '<div><b>書卷大綱對應關卡</b>' + (p.theme.isMulti ? '所選 ' + p.theme.names.length + ' 卷（' + esc(p.theme.names.join("、")) + '）交錯對應到各關：每關分別取自不同書卷的一個大綱段落（見各關「對應大綱」與出處），經文任務來自不同書卷，真理主線最後匯歸一處。' : '每關對應' + esc(p.theme.title) + '的一個大綱段落（見各關「對應大綱」），關卡機制換了，真理主線不換。') + '</div>'
+    + '</div>'
+    + '<h4 style="font-family:\'Noto Serif TC\',serif; margin:16px 0 8px;">輪轉表（闖關時段）</h4><table class="tl"><tr><th>輪次</th><th>時間</th><th>內容</th></tr>';
+  for(var i=0;i<cp.rounds;i++){
+    var from = p.intro + i*cp.roundMin, to = (i===cp.rounds-1) ? p.intro + p.gameTime : from + cp.roundMin;
+    h += '<tr><td>第 ' + (i+1) + ' 輪</td><td class="time">' + fmtClock(from) + '–' + fmtClock(to) + '</td><td>各組在本站遊玩 7–8 分鐘，其餘時間換站移動；對戰關適用防等規則</td></tr>';
+  }
+  h += '</table>'
+    + '<h4 style="font-family:\'Noto Serif TC\',serif; margin:16px 0 8px;">八關模式卡（機制模式 × 書卷大綱）</h4>';
+  cp.stations.forEach(function(s){
+    h += '<div class="game"><h4>第 ' + s.idx + ' 關・' + esc(s.name) + '</h4>'
+      + '<p class="gmeta">' + esc(s.type) + '｜遊玩 7–8 分鐘｜每組各玩一次</p>'
+      + '<p><span class="lbl">對應大綱：</span>' + esc(s.point) + (s.book ? ' <span class="lbl">（本關出自《' + esc(s.book) + '》）</span>' : '') + '</p>'
+      + '<p><span class="lbl">模式：</span>' + esc(s.pattern) + '</p>'
+      + '<p><span class="lbl">計分：</span>' + esc(s.score) + '</p></div>';
+  });
+  h += '<div class="closing"><p><strong>統一計分：</strong>每關 1／3／5 分，8 關最高 <strong>40 分</strong>。對戰型：勝 5 分、負 3 分；單隊型：一律按各關公告的區間換算，區間不重疊、不臨場解釋。</p>'
+    + '<p><strong>防等規則（全場公告）：</strong>對戰關等候 <strong>3 分鐘</strong>仍無對手到場，立即改按該關的單隊型區間計分、直接開始，不讓任何一組空等。</p>'
+    + '<p><strong>界限：</strong>男生組（B）與女生組（S）分開輪轉；對戰與併組一律同性別兩組；男女之間零肢體接觸，同性別組內的牽手、擊掌等接觸型玩法不在此限。</p></div></section>';
+  return h;
+}
+
+/* ================= 合作闖關專屬模板（模式化） ================= */
+/* 核心是邏輯模式：全體建造、三階段材料升級、線索分散、防卡關救援、申言者／寶庫管理者分工。
+   各站內容由遊戲庫隨機組合，模式不變。兒童專用此風格。 */
+function buildCoop(theme, gameTime){
+  return {
+    stages:[
+      { name:"第一階段・探索", desc:"各隊分頭跑站，完成本站任務取得「基本材料」與本站持有的那一份線索。", mat:"基本材料" },
+      { name:"第二階段・升級", desc:"帶著基本材料回升級站，把材料升級為「升級材料」；同時彙整各站線索，拼出下一階段的目標圖。", mat:"升級材料" },
+      { name:"第三階段・全體建造", desc:"所有隊伍帶著升級材料到中央建造區，各隊負責一塊，全體拼合完成才算通關——缺任何一隊都不算完成。", mat:"完成材料（全體匯合）" }
+    ]
+  };
+}
+function renderCoop(p){
+  var cp = p.coop, n = p.games.length;
+  var h = '<section class="block"><h3>合作闖關專屬模板<span class="tag">模式化・全體建造</span></h3>'
+    + '<p><strong>核心邏輯（模式）：</strong>不淘汰、不排名淘汰任何人——<strong>全體完成才算通關</strong>。各站玩什麼由遊戲庫隨機組合（見上方遊戲明細），但下面五個邏輯模式固定不變，套到任何主題都成立。</p>'
+    + '<div class="kv">'
+    + '<div><b>全體建造</b>每一隊的成果都是最終建造的一塊；有一隊未完成，全體就不算通關。先完成的隊伍去幫助同陣營還沒完成的隊伍（協助限同性別隊伍之間）。</div>'
+    + '<div><b>線索分散</b>完整線索被拆成 ' + n + ' 份，每站只持有 1 份；單一隊伍跑完自己的站也拼不出全圖，必須彙整全陣營的線索。弟兄／姊妹兩陣營各持一套完整線索，分開彙整。</div>'
+    + '<div><b>防卡關救援</b>設「支援站」（由服事者組成第三組）：任一隊在同一站卡住超過 5 分鐘，可派代表到支援站二選一求援——領「材料」補足欠缺，或領「線索」得到關鍵提示；每隊全程限用 2 次，避免整場卡死。</div>'
+    + '<div><b>角色分工</b>每隊固定兩職：<strong>申言者</strong>——到站先把本站的' + (state.age==="child" ? "性格重點" : "真理點") + '大聲說出來，全隊才開始；<strong>寶庫管理者</strong>——專責保管材料袋與線索卡，負責與站點交接材料（站點關主須與小隊同性別）。</div>'
+    + '</div>'
+    + '<h4 style="font-family:\'Noto Serif TC\',serif; margin:16px 0 8px;">三階段材料升級</h4><div class="flow">';
+  cp.stages.forEach(function(s, i){
+    h += '<div class="fnode' + (i===2 ? ' end' : '') + '"><b>' + esc(s.name) + '</b>' + esc(s.desc) + '<br>產出：' + esc(s.mat) + '</div>';
+    if(i < cp.stages.length-1) h += '<div class="farrow">→</div>';
+  });
+  h += '</div>'
+    + '<p><strong>計分（合作制）：</strong>每站完成得完成分（見各站計分），不設淘汰；全體在時間內完成第三階段建造，全員加「全體建造獎」。名次只作鼓勵，不作淘汰依據' + (state.age==="child" ? "；兒童場次以人人完成、人人得獎為原則" : "") + '。</p>'
+    + '<p><strong>界限：</strong>男女分開跑站與彙整線索，兩陣營不併組；男女之間零肢體接觸，同性別組內的牽手、搭肩、擊掌等接觸不在此限。</p></section>';
+  return h;
+}
+</script>
+</body>
+</html>
