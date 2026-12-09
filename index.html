@@ -331,7 +331,7 @@
               <button type="button" data-v="rpg" aria-pressed="false">RPG<small>劇情・任務・關主</small></button>
               <button type="button" data-v="compete" aria-pressed="true">團隊競賽<small>積分・預賽決賽</small></button>
               <button type="button" data-v="coop" aria-pressed="false">合作闖關<small>分站・全員通關</small></button>
-              <button type="button" data-v="random" aria-pressed="false">特殊隨機<small>邏輯內混搭</small></button>
+              <button type="button" data-v="random" aria-pressed="false">特殊隨機<small>劇本架構內混搭</small></button>
             </div>
             <p class="hint" id="rpgHint">選 RPG 時會另外產生完整的 RPG 專屬企劃：世界觀、主線與支線任務、關卡關係圖、NPC 關主台詞稿與關主手冊。</p>
           </fieldset>
@@ -705,10 +705,10 @@ var GAMES = [
 { id:"C14", name:"熱心小屋建造隊", age:"child", themeType:"char", theme:"熱", truthPoint:"不只心裡關心，還用行動熱心幫助人，幫到底。", keywords:["主動", "幫到底", "不怕麻煩"], verse:"殷勤不可懶惰，要靈裡火熱，常常服事主。（羅馬書 12:11）", imagePrompt:"一顆紅紅的太陽，走到哪裡就照亮哪裡", styles:["coop"], venues:["grass"], minutes:25,
   purpose:"操練「熱」：不只心裡關心，還用行動熱心幫助人，幫到底——小屋是蓋給需要的人住的，幫到一半不算幫，要幫到底、蓋完才算數。",
   props:["建材（紙箱、木條、彩紙）每隊 1 套", "工具卡 8 張", "愛心小屋設計圖每隊 1 張", "計時器"],
-  rules:"建造制：小隊分頭完成小任務（運建材、剪彩紙、畫窗戶、綁屋頂）取得建材，再回到集合區一同搭建指定造型的「愛心小屋」；造型完成度與穩固度為評分標準；中途看到別隊落後，可以主動派人去幫忙，幫忙的隊伍另得熱心加分。",
+  rules:"建造制：小隊分頭完成小任務（運建材、剪彩紙、畫窗戶、綁屋頂）取得建材，再回到集合區一同搭建指定造型的「愛心小屋」；造型完成度與穩固度為評分標準；中途看到別隊落後，可以主動派人去幫忙，幫忙的隊伍另得熱心加分；每項小任務由指定角色（記錄者、引導者、執行者、守望者）分工執行，完成一項全隊輪換角色。",
   steps:["發設計圖，說明小屋要送給需要的人", "分頭完成小任務取得建材", "回集合區全隊一起搭建小屋", "評比造型與穩固度，頒發熱心獎"],
   script:"「性格『熱』，就是不只心裡關心，還用行動熱心幫助人，幫到底。今天的小屋不是蓋給自己住的，是蓋給需要的人——看到同學跌倒，主動扶他起來、陪他去保健室；看到別隊落後，派人去幫一把，這就是熱！」",
-  scoring:"建材取得每件 2 分；造型完成度 10 分、穩固度 5 分；主動幫助別隊一次加 5 分；不排名。",
+  scoring:"建材取得每件 2 分；造型完成度 10 分、穩固度 5 分；主動幫助別隊一次加 5 分；四種角色都輪過另加10分；不排名。",
   boundary:"男生隊、女生隊分開進行、分開計分，平行進行；男女之間不接觸、不配對（同性別組內不在此限）。",
   variation:"室內版：建材改為積木與紙杯，小屋改為迷你版。" },
 { id:"C15", name:"俯就小幫手傳信", age:"child", themeType:"char", theme:"就", truthPoint:"俯就別人，走到對方那裡去幫助他。", keywords:["蹲下來", "走過去", "配合別人"], verse:"倒空自己，取了奴僕的形狀。（腓立比書 2:7）", imagePrompt:"一個大哥哥蹲下來，和小弟弟平視說話", styles:["coop"], venues:["hall"], minutes:20,
@@ -720,15 +720,15 @@ var GAMES = [
   scoring:"每站取得碎片得 5 分；最終密碼解開得 15 分；碎片遺失可回原站補領一次（扣 2 分）。",
   boundary:"男生隊、女生隊分開進行、分開計分，平行進行；男女之間不接觸、不配對（同性別組內不在此限）。",
   variation:"戶外版：碎片改藏在草地與樹下，範圍擴大，時間加 5 分鐘。" },
-{ id:"C16", name:"剛強救援倒數計時", age:"child", themeType:"char", theme:"剛", truthPoint:"剛強但不剛硬，意志堅定，心卻不硬。", keywords:["不放棄", "站得穩", "心不硬"], verse:"你當剛強壯膽！不要懼怕，也不要驚惶。（約書亞記 1:9）", imagePrompt:"一棵大樹，風怎麼吹都不倒，枝葉卻輕輕搖", styles:["coop"], venues:["field"], minutes:25,
-  purpose:"操練「剛」：剛強但不剛硬，意志堅定，心卻不硬——倒數計時裡遇到困難不放棄，全隊互相打氣，撐到底才脫困。",
-  props:["救援任務卡 10 張", "進度條大海報", "倒數計時器", "加油旗每隊 1 面"],
-  rules:"倒數制：全場共享一個 20 分鐘倒數計時，小隊分頭完成 10 項救援任務（運水、包紮、搭帳篷、傳訊息等），每完成一項進度加 10%；進度達 100% 即全體脫困，時間到未達即進入預寫的收尾；任務失敗可以重來，不扣分，但要全隊一起喊一次加油再重試。",
-  steps:["主持人啟動倒數計時，說明 10 項救援任務", "各小隊分頭完成任務，進度條即時更新", "進度達 100% 全體集合，宣布脫困", "若時間到未達標，主持人帶收尾：堅持到底的經驗分享"],
-  script:"「性格『剛』，就是剛強但不剛硬，意志堅定，心卻不硬。今天只有 20 分鐘，10 項救援任務等著你們——遇到困難不放棄，但不對人生氣、不用力推人；你當剛強壯膽，全隊一起撐到底！」",
-  scoring:"進度制：每完成一項任務進度加 10%；無組間排名，只有全體進度條公開顯示；進度達 100% 即全體通關。",
+{ id:"C16", name:"剛強共識救援隊", age:"child", themeType:"char", theme:"剛", truthPoint:"剛強但不剛硬，意志堅定，心卻不硬。", keywords:["不放棄", "站得穩", "心不硬"], verse:"你當剛強壯膽！不要懼怕，也不要驚惶。（約書亞記 1:9）", imagePrompt:"一棵大樹，風怎麼吹都不倒，枝葉卻輕輕搖", styles:["coop"], venues:["field"], minutes:25,
+  purpose:"操練「剛」：剛強但不剛硬，意志堅定，心卻不硬——救援不是比誰跑得快，是比全隊能不能同心，每一項任務都要大家都同意才動手，遇到困難不放棄，全隊互相打氣，撐到底才脫困。",
+  props:["救援任務卡 10 張", "共識決策卡", "加油旗每隊 1 面"],
+  rules:"共識制：每項救援任務開始前，全隊須就救援方案（先救誰、先用哪個工具、誰負責哪一項）達成全體共識才能動手；不是多數決，少數一人不同意就繼續討論，討論三輪仍未達成由關主給方向提示後再議；任務失敗可以重來，不扣分，但要全隊一起喊一次加油再重試。",
+  steps:["主持人發救援任務卡，說明共識規則", "每項任務先討論方案、達成共識再動手", "十項任務全數達成共識即全體集合，宣布脫困", "主持人帶收尾：同心合意的經驗分享"],
+  script:"「性格『剛』，就是剛強但不剛硬，意志堅定，心卻不硬。今天的救援不是比誰跑得快，是比全隊能不能同心——每一項任務都要大家都同意才動手；遇到困難不放棄，但不對人生氣、不用力推人；你當剛強壯膽，全隊一起撐到底！」",
+  scoring:"每項任務達成共識得5分，十項共50分；第一輪即達成共識另加3分；無組間排名，只有全體通關。",
   boundary:"男生隊、女生隊分開進行、分開計分，平行進行；男女之間不接觸、不配對（同性別組內不在此限）。",
-  variation:"室內版：救援任務改為室內版（摺紙船、傳口信、拼圖），倒數改為 15 分鐘。" },
+  variation:"室內版：救援任務改為室內版（摺紙船、傳口信、拼圖），每項任務討論改為二選一、時間縮短。" },
 /* 青少年新遊戲 Y05-Y22（18 筆）：每筆皆綁定書卷真理點、關鍵詞、經文、圖畫提示；機制體現該真理點。
    風格代碼：ice 破冰 / rpg RPG / comp 團隊競賽 / coop 合作闖關；特殊隨機兩筆以實際代碼組合表示。
    直接貼進 GAMES 陣列（Y04 之後、逗號分隔）。 */
@@ -816,10 +816,10 @@ var GAMES = [
   truthPoint:"身體的配搭", keywords:["身體", "配搭", "肢體"], verse:"林前十二27：「你們就是基督的身體，並且各自作肢體。」", imagePrompt:"一幅身體的大拼圖，中央缺了一塊，每個肢體手裡都拿著一塊，等著拼上去才完整",
   purpose:"經歷哥林多前書身體的配搭：每一塊拼圖都是肢體，缺一塊，圖就不完整。小隊分頭完成小任務取得建材，再回集合區一同搭建——機制本身就是『缺一人就不完整』：你的那一片不來，全圖就缺一角，沒有人能單獨完成。",
   props:["大型身體拼圖（拆成與隊數相同的大片）", "建材任務卡", "底板一面", "經文標籤"],
-  rules:"每隊負責拼圖的一大片，先在自己桌上完成，再依序把大片送到中央底板拼合；建材須先完成小任務取得，每件建材2分；造型完成度10分、穩固度5分；建材任務卡關逾5分鐘可換一張同難度任務卡。",
+  rules:"每隊負責拼圖的一大片，先在自己桌上完成，再依序把大片送到中央底板拼合；建材須先完成小任務取得，每件建材2分；造型完成度10分、穩固度5分；建材任務卡關逾5分鐘可換一張同難度任務卡；每片由指定角色分工完成（記錄者記線索、引導者讀題、執行者動手、守望者檢查），拼合前全隊輪換一次角色。",
   steps:["1. 各隊領取自己那一片與經文標籤", "2. 分頭完成小任務取得建材", "3. 依序上前拼合中央大圖，一次一隊", "4. 主持人帶讀林前十二27，點出身體的配搭"],
   script:"「哥林多前書說，你們就是基督的身體，並且各自作肢體。今天這幅大圖，沒有一隊能單獨完成——你的那一片不來，全圖就缺一角。這就是配搭：人人有分，彼此需要，缺了誰都不行！」",
-  scoring:"建材取得每件2分；造型完成度10分、穩固度5分；滿分按建材數計；不排名。",
+  scoring:"建材取得每件2分；造型完成度10分、穩固度5分；滿分按建材數計；四種角色都輪過另加10分；不排名。",
   boundary:"先分男生隊／女生隊，再在同性別內分小隊；關主／NPC須與所服務小隊同性別；男女之間零肢體接觸，同性別組內不在此限；併組或對戰時須為同性別兩組；無男女混合組、無男女配對。",
   variation:"競賽版：改為兩幅圖平行，弟兄陣營、姊妹陣營各拼一幅，比完成時間與正確率。" },
 { id:"Y14", name:"因信稱義關鍵詞配對", age:"youth", themeType:"book", theme:"加拉太書", styles:["ice"], venues:["indoor", "hall"], minutes:25,
@@ -980,10 +980,10 @@ var GAMES = [
 { id:"U10", name:"一同重建城牆", age:"college", themeType:"book", theme:"尼希米記", styles:["coop"], venues:["mixed"], minutes:40,
   purpose:"經歷尼希米記的重建：眾人同心合意，各家站在自己的一段牆前，一同把城牆建起來。",
   props:["城牆積木／紙磚","建材任務卡","城牆藍圖1幅"],
-  rules:"建造制：小隊分頭完成小任務取得建材，再回集合區按藍圖一同搭建城牆；城牆有一段缺口，全體就不算完工。機制體現真理：城牆不是一個人建的，是各家站在自己那一段、同心合意一同建起來的。",
+  rules:"建造制：小隊分頭完成小任務取得建材，再回集合區按藍圖一同搭建城牆；城牆有一段缺口，全體就不算完工；每段由指定角色（記錄者、引導者、執行者、守望者）分工負責，完成一段後全隊輪換角色再認領下一段。機制體現真理：城牆不是一個人建的，是各家站在自己那一段、同心合意一同建起來的。",
   steps:["1. 各小隊認領一段城牆，領建材任務卡","2. 分頭完成任務，取回建材","3. 回集合區按藍圖一同搭建","4. 城牆合龍，全體在牆前點題收尾"],
   script:"「尼希米記說，城牆是眾人一同建的——各家站在自己門前那一段，一手作工，一手拿兵器。今天這面牆也一樣：你那一段不來，城牆就有缺口。」",
-  scoring:"建材每件得2分；城牆完成度得10分、穩固度得5分；全體完工另加20分，不排名。",
+  scoring:"建材每件得2分；城牆完成度得10分、穩固度得5分；全體完工另加20分；四種角色都輪過另加10分；不排名。",
   boundary:"先分男生隊／女生隊，再在同性別內分小隊；關主須與所服務小隊同性別；男女之間零肢體接觸；併組或對戰只限同性別兩組。",
   variation:"小型版：城牆縮為桌面模型，建材任務減為三項，時間30分鐘。",
   truthPoint:"重建城牆：眾人同心合意作工",
@@ -992,13 +992,13 @@ var GAMES = [
   imagePrompt:"耶路撒冷破損的城牆前，每一家站在自己門前的一段牆邊，一手拿瓦刀、一手拿兵器，同時作工同時儆醒" },
 { id:"U11", name:"苦難中的安慰接力", age:"college", themeType:"book", theme:"約伯記", styles:["coop"], venues:["indoor"], minutes:30,
   purpose:"認識約伯記的苦難：神藉苦難拆毀人天然的完全，重建人，使人從風聞到親眼看見神自己。",
-  props:["苦難任務卡","安慰卡","重建拼圖","倒數計時器"],
-  rules:"倒數制：全場共享60分鐘倒數，小隊分頭完成任務取得救援進度；任務分三段——風聞、辯論、親眼看見，進度達100%即全體脫困。機制體現真理：苦難不是要把人壓垮，是神拆毀人天然的完全、重建人——進度條走的不是分數，是從風聞到親眼看見的路。",
-  steps:["1. 主持人簡介約伯記：苦難拆毀天然的完全","2. 各小隊分頭完成第一段風聞任務","3. 第二段辯論任務：三友的道理行不通，要回到神面前","4. 第三段親眼看見：拼出重建拼圖，進度達100%即通關"],
+  props:["苦難任務卡","安慰卡","重建拼圖","共識表決卡"],
+  rules:"共識制：任務分三段——風聞、辯論、親眼看見，每段開始前全隊須就該段答案達成全體共識才能進入下一段；不是多數決，少數一人不同意就繼續討論，討論三輪仍未達成由關主給方向提示後再議。機制體現真理：苦難不是要把人壓垮，是神拆毀人天然的完全、重建人——進度條走的不是分數，是從風聞到親眼看見的路。",
+  steps:["1. 主持人簡介約伯記：苦難拆毀天然的完全","2. 第一段風聞任務：達成共識才能進入下一段","3. 第二段辯論任務：三友的道理行不通，要回到神面前，全隊共識後再前進","4. 第三段親眼看見：拼出重建拼圖，全隊共識即通關"],
   script:"「約伯記說，神讓約伯經過苦難，不是為了給他一個解釋，是為了拆毀他天然的完全、重建他——最後約伯說：我從前風聞有你，現在親眼看見你。今天你們走的，就是這條路。」",
-  scoring:"每完成一項任務進度加10%；進度達100%即全體通關，不排名。",
+  scoring:"每段達成全體共識得10分，三段共30分；第一輪即達成共識另加3分；不排名。",
   boundary:"先分男生隊／女生隊，再在同性別內分小隊；關主須與所服務小隊同性別；男女之間零肢體接觸；併組或對戰只限同性別兩組。",
-  variation:"中型版：倒數改為90分鐘，任務加為十項，兩區平行進行。",
+  variation:"中型版：每段討論加一輪，任務加為十項，兩區平行進行。",
   truthPoint:"神藉苦難拆毀人天然的完全，重建人，使人認識神自己",
   keywords:["苦難","拆毀重建","親眼看見神"],
   verse:"伯四十二5「我從前風聞有你，現在親眼看見你」",
@@ -1299,7 +1299,7 @@ function groupingInfo(){
 /* ================= 遊戲挑選 ================= */
 function venueMatch(g, venue){ return venue==="mixed" || g.venues.indexOf(venue)>=0 || g.venues.indexOf("mixed")>=0; }
 /* 真理點直生後備關卡（2026-12-09 使用者定案）：遊戲庫中沒有該主題的合適遊戲時，
-   不硬塞無關遊戲，改由真理點本身生出關卡：用該要點的關鍵詞、圖畫、經文去套所選風格的邏輯架構，
+   不硬塞無關遊戲，改由真理點本身生出關卡：用該要點的關鍵詞、圖畫、經文去套所選風格的劇本架構，
    每一關都標明出自哪一卷、哪一個要點。 */
 function truthFallbackGames(age, venue, styleKey, theme, count, startIdx){
   var pts = (theme && theme.pointDetails && theme.pointDetails.length) ? theme.pointDetails.map(function(o){ return o.p+"——"+o.d; }) : ((theme && theme.points) || []);
@@ -1316,7 +1316,7 @@ function truthFallbackGames(age, venue, styleKey, theme, count, startIdx){
       styles:[styleTag], venues:[venue], minutes:20, fallback:true,
       truthPoint: raw, keywords:[shortP], verse: raw,
       imagePrompt:"以「"+shortP+"」為圖畫：把這句話畫出來、演出來、做出來。",
-      purpose:"本關由真理點「"+raw+"」直接生成：遊戲庫中暫無「"+bk+"」主題的合適遊戲，因此不用無關遊戲硬塞，改以本要點的關鍵詞與圖畫套用"+STYLE_LABEL[styleKey]+"的邏輯架構。",
+      purpose:"本關由真理點「"+raw+"」直接生成：遊戲庫中暫無「"+bk+"」主題的合適遊戲，因此不用無關遊戲硬塞，改以本要點的關鍵詞與圖畫套用"+STYLE_LABEL[styleKey]+"的劇本架構。",
       props:["真理點卡 1 套（"+shortP+"）","任務卡 1 張","計分板"],
       rules:"小隊先讀出本關真理點「"+raw+"」，再按主持人給的任務，用關鍵詞「"+shortP+"」完成指定動作或回答；全員參與才算完成。",
       steps:["主持人讀出本關真理點與關鍵詞","小隊討論 2 分鐘：這句話要怎麼玩出來","按任務執行，全員參與","關主核對並點題"],
@@ -1577,7 +1577,7 @@ function renderOutline(p){
   $("emptyState").classList.add("hidden");
   var _pr = $("planRoot"); if(_pr && _pr.parentNode !== $("output")){ $("output").appendChild(_pr); }
   $("finalRoot").classList.add("hidden"); $("finalRoot").innerHTML="";
-  $("planRoot").classList.add("hidden");
+  var _prH = $("planRoot"); if(_prH) _prH.classList.add("hidden");
   var root = $("outlineRoot"); root.classList.remove("hidden");
   var h = '<div style="padding:22px 24px 8px;"><div class="stage-head"><span class="stage-badge">第二階段</span><h2 style="margin:0;font-size:26px;">企劃大綱</h2></div>'
     + '<p style="color:var(--muted);margin:6px 0 0;">本大綱由上方生命讀經真理要點轉成遊戲機制而成。以下內容全部可編輯：一行一項，條列修改。改完題目、大綱與流程後，按最下方「產出企劃」進入第三階段。系統會以你定稿的大綱產出完整文件，不會覆蓋你的修改。<strong>按「重新產生大綱」會真的換一份新的：換一組真理點組合、換遊戲組合、換關卡順序，題目、大綱、流程與編輯區都會同步更新為新內容（目前為第 ' + ((p.variant||0)+1) + ' 組）。</strong></p></div>'
@@ -1730,8 +1730,10 @@ function renderFinal(p, od){
   var oldRoot = $("planRoot");
   // renderPlan writes to planRoot; move its content
   renderPlan(p, od);
-  oldRoot.classList.remove("hidden");
-  mount.appendChild(oldRoot);
+  if(oldRoot){ oldRoot.classList.remove("hidden"); mount.appendChild(oldRoot); }
+  // planRoot 已隨舊企劃移入 finalPlanMount；補一個新的空 planRoot 回 output，
+  // 否則下一輪 showLifeStudy／renderOutline 會因找不到 planRoot 而報錯（舊版問題：finalRoot.innerHTML="" 會連同移入的 planRoot 一起清掉）。
+  var fresh = document.createElement("div"); fresh.id = "planRoot"; fresh.className = "hidden"; $("output").appendChild(fresh);
   $("btnDlMd").addEventListener("click", function(){ download(lastPlanName + ".md", lastPlanText, "text/markdown"); toast("企劃書已下載"); });
   $("btnDlDoc").addEventListener("click", function(){
     download(lastPlanName + ".doc", buildWordHtml(), "application/msword"); toast("Word 檔已下載，上傳到你自己的 Google 雲端硬碟即可轉成 Google 文件");
@@ -1851,7 +1853,7 @@ function renderPlan(p, od){
 
   if(p.styleKey==="random"){
     h += '<section class="block"><h3>特殊隨機風格・抽選結果</h3>'
-       + '<p>本次抽中風格：<strong>' + esc(STYLE_LABEL[p.drawnStyle]) + '</strong>。邏輯檢查（五項全過才成立）：</p>'
+       + '<p>本次抽中風格：<strong>' + esc(STYLE_LABEL[p.drawnStyle]) + '</strong>。劇本架構檢查（五項全過才成立）：</p>'
        + '<ul class="checklist"><li>年齡相符：遊戲皆出自' + esc(AGE_LABEL[state.age]) + '遊戲庫</li>'
        + '<li>場地可行：所選遊戲皆可在「' + esc(VENUE_LABEL[p.venue]) + '」進行</li>'
        + '<li>時長塞得下：段落分鐘數合計 = 總時長 ' + p.T + ' 分鐘</li>'
@@ -2187,7 +2189,7 @@ L.push("界限檢查：" + gm.boundary); L.push("變化版：" + gm.variation);
 if(p.compete){
 var cp2 = p.compete;
 L.push("\n## 團隊競賽專屬模板（模式化 8 關輪轉）");
-L.push("組裝方式：只用邏輯模式隨機組合（8 關輪轉、節奏、計分、防等、分組、書卷大綱對應關卡）；舊遊戲的完整關卡內容不在企劃中。");
+L.push("組裝方式：只用劇本架構隨機組合（8 關輪轉、節奏、計分、防等、分組、書卷大綱對應關卡）；舊遊戲的完整關卡內容不在企劃中。");
 L.push("時間配比：150 分鐘範例＝介紹 10／闖關 120／頒獎收尾 20；本企劃 " + p.T + " 分鐘＝介紹 " + p.intro + "／闖關 " + p.gameTime + "／頒獎＋收尾 " + (p.awards+p.closingMin) + "，時間軸連續無空白。");
 L.push("輪轉：8 關，每輪 " + cp2.roundMin + " 分鐘（遊玩 7–8 分鐘＋換站緩衝），每組每關各玩一次。");
 cp2.stations.forEach(function(s){ L.push("- 第" + s.idx + "關【" + s.name + "】" + s.type + "｜對應大綱：" + s.point + (state.age==="child" ? "" : (s.book ? "（本關出自《" + s.book + "》）" : "")) + "｜模式：" + s.pattern + "｜計分：" + s.score); });
@@ -2195,7 +2197,7 @@ L.push("統一計分：每關 1／3／5 分，8 關最高 40 分；對戰型勝 
 }
 if(p.coop){
 L.push("\n## 合作闖關專屬模板（模式化）");
-L.push("核心邏輯：全體建造（不淘汰、全員完成才通關）、三階段材料升級（基本材料→升級材料→完成材料）、線索分散（每站只持有一部分線索，須彙整）、防卡關（第三組／支援站可選材料或線索求援）、角色分工（申言者負責說出該站真理／性格重點，寶庫管理者負責材料與道具保管）。");
+L.push("核心劇本架構：全體建造（不淘汰、全員完成才通關）、三階段材料升級（基本材料→升級材料→完成材料）、線索分散（每站只持有一部分線索，須彙整）、防卡關（第三組／支援站可選材料或線索求援）、角色分工（申言者負責說出該站真理／性格重點，寶庫管理者負責材料與道具保管）。");
 p.games.forEach(function(gm, i){ L.push("- 闖關站 " + (i+1) + "：" + gm.name + "（本站持有線索 " + (i+1) + "／" + p.games.length + "）"); });
 }
 L.push("\n## 收尾");
@@ -2474,7 +2476,7 @@ ta.remove(); return ok;
 </body>
 <script>
 /* ================= 團隊競賽專屬模板（模式化） ================= */
-/* 原則：只用邏輯模式，不把任何舊遊戲的完整規則／台詞／道具清單寫死進網頁；
+/* 原則：只用劇本架構，不把任何舊遊戲的完整規則／台詞／道具清單寫死進網頁；
    關卡槽位由「模式角色 × 所選書卷大綱」隨機組合。 */
 var COMPETE_PATTERNS = [
   { key:"observe", name:"觀察・全員參與關", type:"單隊型",
@@ -2528,7 +2530,7 @@ function buildCompete(theme, gameTime){
 function renderCompete(p){
   var cp = p.compete;
   var h = '<section class="block"><h3>團隊競賽專屬模板<span class="tag">模式化・8 關輪轉</span></h3>'
-    + '<p><strong>組裝方式：</strong>本模板只用<strong>邏輯模式</strong>（關數、節奏、計分、防等、分組、' + (state.age==="child" ? "性格重點對應關卡" : "書卷大綱對應關卡") + '）隨機組合；舊遊戲的完整關卡規則、台詞與道具清單不放進企劃。</p>'
+    + '<p><strong>組裝方式：</strong>本模板只用<strong>劇本架構</strong>（關數、節奏、計分、防等、分組、' + (state.age==="child" ? "性格重點對應關卡" : "書卷大綱對應關卡") + '）隨機組合；舊遊戲的完整關卡規則、台詞與道具清單不放進企劃。</p>'
     + '<div class="kv">'
     + '<div><b>總時長配比（範例模式）</b>150 分鐘＝介紹 10／闖關 120／頒獎收尾 20。本企劃 ' + p.T + ' 分鐘＝介紹 ' + p.intro + '／闖關 ' + p.gameTime + '／頒獎＋收尾 ' + (p.awards+p.closingMin) + '，時間軸連續、無空白時段。</div>'
     + '<div><b>難度設計</b>' + esc(diffConfig(state.age).design) + '</div>'
@@ -2557,7 +2559,7 @@ function renderCompete(p){
 }
 
 /* ================= 合作闖關專屬模板（模式化） ================= */
-/* 核心是邏輯模式：全體建造、三階段材料升級、線索分散、防卡關救援、申言者／寶庫管理者分工。
+/* 核心是劇本架構：全體建造、三階段材料升級、線索分散、防卡關救援、申言者／寶庫管理者分工。
    各站內容由遊戲庫隨機組合，模式不變。兒童可用風格之一（另有團隊競賽，2026-12-09）。 */
 function buildCoop(theme, gameTime){
   if(state.age==="youth") return { stages:[
@@ -2579,7 +2581,7 @@ function buildCoop(theme, gameTime){
 function renderCoop(p){
   var cp = p.coop, n = p.games.length;
   var h = '<section class="block"><h3>合作闖關專屬模板<span class="tag">模式化・全體建造</span></h3>'
-    + '<p><strong>核心邏輯（模式）：</strong>不淘汰、不排名淘汰任何人——<strong>全體完成才算通關</strong>。各站玩什麼由遊戲庫隨機組合（見上方遊戲明細），但下面五個邏輯模式固定不變，套到任何主題都成立。</p>'
+    + '<p><strong>核心劇本架構：</strong>不淘汰、不排名淘汰任何人——<strong>全體完成才算通關</strong>。各站玩什麼由遊戲庫隨機組合（見上方遊戲明細），但下面五個劇本架構固定不變，套到任何主題都成立。</p>'
     + '<div class="kv">'
     + '<div><b>全體建造</b>每一隊的成果都是最終建造的一塊；有一隊未完成，全體就不算通關。先完成的隊伍去幫助同陣營還沒完成的隊伍（協助限同性別隊伍之間）。</div>'
     + '<div><b>線索分散</b>完整線索被拆成 ' + n + ' 份，每站只持有 1 份；單一隊伍跑完自己的站也拼不出全圖，必須彙整全陣營的線索。弟兄／姊妹兩陣營各持一套完整線索，分開彙整。</div>'
