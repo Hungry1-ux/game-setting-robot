@@ -710,12 +710,13 @@ segInit("segAge","age",function(v){
   var isChild = v==="child";
   $("fsBook").classList.toggle("hidden", isChild);
   $("fsChar").classList.toggle("hidden", !isChild);
-  /* 定案：兒童只用合作闖關，其餘風格不顯示 */
+  /* 定案（2026-12-09 使用者改定）：兒童只有闖關、競賽兩種風格，其餘風格（破冰／RPG／特殊隨機）不顯示 */
   $("segStyle").querySelectorAll("button").forEach(function(b){
-    var isCoop = b.getAttribute("data-v")==="coop";
-    b.classList.toggle("hidden", isChild && !isCoop);
+    var v = b.getAttribute("data-v");
+    var isChildStyle = (v==="coop" || v==="compete");
+    b.classList.toggle("hidden", isChild && !isChildStyle);
   });
-  if(isChild) segSet("segStyle","style","coop");
+  if(isChild && state.style!=="coop" && state.style!=="compete") segSet("segStyle","style","coop");
   $("rpgHint").classList.toggle("hidden", isChild);
 });
 segInit("segChildMode","childMode",function(v){
@@ -762,15 +763,21 @@ function groupingInfo(){
 function venueMatch(g, venue){ return venue==="mixed" || g.venues.indexOf(venue)>=0 || g.venues.indexOf("mixed")>=0; }
 function pickGames(age, venue, styleKey, themeName, count){
   var pool = GAMES.filter(function(g){ return g.age===age; });
-  if(age==="child") pool = pool.filter(function(g){ return g.styles.indexOf("coop")>=0; }); /* 兒童只用闖關型 */
+  if(age==="child") pool = pool.filter(function(g){ return g.styles.indexOf("coop")>=0 || g.styles.indexOf("comp")>=0; }); /* 兒童只有闖關、競賽（2026-12-09） */
   var styleTag = { icebreak:"ice", compete:"comp", coop:"coop", rpg:"rpg" }[styleKey];
   var themeList = Array.isArray(themeName) ? themeName : (themeName ? [themeName] : []);
+  /* 兒童：所選風格優先——有該風格標籤的遊戲夠用時，只從其中挑（競賽不挑只有 coop 的 C04，闖關四款都有 coop）；不夠用時才用闖關／競賽全池補齊。 */
+  if(age==="child" && styleTag){
+    var preferred = pool.filter(function(g){ return g.styles.indexOf(styleTag)>=0; });
+    if(preferred.length >= count) pool = preferred;
+  }
   /* 隨機權重拉高（原為 1.5，會被主題／風格加分壓住，導致每次都選到同一批遊戲）：
      改為 0–9 的隨機分，讓每次產生／重新產生的遊戲組合真的不同，同時仍保留主題、風格、場地的傾向加分。 */
   var scored = shuffle(pool).map(function(g){
     var s = Math.random()*9;
     if(themeList.indexOf(g.theme)>=0) s+=3;
     if(styleTag && g.styles.indexOf(styleTag)>=0) s+=2;
+    if(age==="child" && styleTag && g.styles.indexOf(styleTag)>=0) s+=4; /* 兒童補齊時仍優先所選風格 */
     if(venueMatch(g, venue)) s+=1.5;
     return { g:g, s:s };
   }).sort(function(a,b){ return b.s-a.s; });
@@ -934,8 +941,8 @@ function buildOutlineData(p){
     firstShort = String(p.theme.points[0]).replace(/^《[^》]+》/,"").split("：")[0].split("——")[0].split("，")[0].split("；")[0];
   }
   var title = p.theme.title + "・" + STYLE_LABEL[p.effStyle] + journey + (firstShort ? "——" + firstShort : "");
-  if(state.age==="child" && p.theme.kind==="char") title = "操練性格「" + p.theme.name + "」・合作闖關" + journey;
-  else if(state.age==="child" && p.theme.kind==="childbible") title = p.theme.title + "・合作闖關" + journey;
+  if(state.age==="child" && p.theme.kind==="char") title = "操練性格「" + p.theme.name + "」・" + STYLE_LABEL[p.effStyle] + journey;
+  else if(state.age==="child" && p.theme.kind==="childbible") title = p.theme.title + "・" + STYLE_LABEL[p.effStyle] + journey;
   var outline = [];
   outline.push("真理點組合（第 " + ((p.variant||0)+1) + " 組）：本版由所選書卷的生命讀經真理要點交錯組成，起點要點為「" + (firstShort || p.theme.theme) + "」；按「重新產生大綱」會換下一組組合、遊戲與關卡順序");
   if(p.theme.isMulti && p.theme.names){
@@ -1060,8 +1067,9 @@ function buildDetail(p){
     p.compete.stations.forEach(function(s){
       var short = s.point.split("：")[0].split("——")[0];
       var srcBook = s.book || (t.pointBooks ? t.pointBooks[(s.idx-1) % t.pointBooks.length] : null);
+      var srcNote = state.age==="child" ? (t.kind==="char" ? ("（本關操練性格「" + t.name + "」）") : ("（本關故事：" + t.name + "）")) : (srcBook ? "（本關出自《" + srcBook + "》）" : "（出自" + t.title + "）");
       stations.push({ idx:s.idx, name:short + "・" + s.name, rules:s.pattern,
-        verse:"對應經文／大綱：" + s.point + (srcBook ? "（本關出自《" + srcBook + "》）" : "（出自" + t.title + "）"),
+        verse:(state.age==="child" ? (t.kind==="char" ? "對應性格重點：" : "對應故事／金句：") : "對應經文／大綱：") + s.point + srcNote,
         props: s.props || ["任務卡", "計分板"],
         score: s.score + "（本關最高 5 分）" });
     });
@@ -1158,7 +1166,7 @@ function createPlan(){
   var drawnStyle = null;
   if(styleKey==="random"){
     drawnStyle = shuffle(["icebreak","rpg","compete","coop"])[0];
-    if(state.age==="child") drawnStyle="coop";
+    if(state.age==="child") drawnStyle = shuffle(["compete","coop"])[0]; /* 兒童隨機只在闖關、競賽間抽（特殊隨機風格本身不對兒童顯示） */
   }
   var effStyle = drawnStyle || styleKey;
   var theme = themeInfo();
@@ -1183,7 +1191,8 @@ function createPlan(){
   else if(g.scale==="medium"){ roles = T<=30 ? ["main","finale"] : ["opener","main","finale"]; }
   else { roles = T<=60 ? ["opener","main","finale"] : ["opener","main","main2","big","finale"]; }
   var roleLabel = { opener:"破冰暖場", main:"主遊戲", main2:"主遊戲二", big:"團隊大競賽", finale:"收尾遊戲" };
-  if(state.age==="child"){ roleLabel = { opener:"闖關一", main:"闖關二", main2:"闖關三", big:"闖關四", finale:"最後一關" }; }
+  if(state.age==="child" && effStyle==="compete"){ roleLabel = { opener:"競賽一", main:"競賽二", main2:"競賽三", big:"決賽加場", finale:"最後一關" }; }
+  else if(state.age==="child"){ roleLabel = { opener:"闖關一", main:"闖關二", main2:"闖關三", big:"闖關四", finale:"最後一關" }; }
 
   var games = roles.length ? pickGames(state.age, state.venue, effStyle, (theme.names || theme.name), roles.length) : [];
   var weights = { opener:0.7, main:1.2, main2:1.1, big:1.2, finale:0.8 };
@@ -1288,7 +1297,7 @@ function renderPlan(p, od){
   if(p.coop){ h += renderCoop(p); }
 
   h += '<section class="block"><h3>頒獎設計</h3>'
-     + '<p><strong>獎項：</strong>總冠軍（男女陣營各一）、最佳團隊合作獎、' + (state.age==="child" ? '最佳性格獎（最能活出「' + esc(p.theme.kind==="char"?p.theme.name:"今日主題") + '」的一隊）' : '最佳真理分享獎') + '、全員通關獎（合作制場次）。</p>'
+     + '<p><strong>獎項：</strong>總冠軍（男女陣營各一）、最佳團隊合作獎、' + (state.age==="child" ? '最佳性格獎（最能活出「' + esc(p.theme.kind==="char"?p.theme.name:"今日主題") + '」的一隊）' : '最佳真理分享獎') + (p.effStyle==="coop" ? '、全員通關獎（合作制場次）。' : '。') + '</p>'
      + '<p><strong>頒獎稿：</strong>「今天的冠軍只有一個，但每一隊都在遊戲裡經歷了' + (state.age==="child" ? '性格的操練' : '這卷書的真理') + '。獎品會吃完、用完，但今天經歷的，要留在我們裡面。讓我們用掌聲謝謝每一位隊員，也謝謝每一位辛苦的關主與服事者！」</p></section>';
 
   h += '<section class="block"><h3>收尾' + (state.age==="child" ? "" : '<span class="tag">核心：神永遠的經綸・神聖啟示的高峰</span>') + '</h3>' + closingHTML(p) + '</section>';
@@ -1311,7 +1320,7 @@ function renderPlan(p, od){
 
 function gameCard(gm, role){
   var roleName = { opener:"破冰暖場", main:"主遊戲", main2:"主遊戲二", big:"團隊大競賽", finale:"收尾遊戲" }[role] || "主遊戲";
-  if(state.age==="child") roleName = "闖關站";
+  if(state.age==="child") roleName = (window.currentPlan && currentPlan.effStyle==="compete") || state.style==="compete" ? "競賽站" : "闖關站";
   var h = '<div class="game"><h4>' + esc(gm.name) + '</h4>'
     + '<p class="gmeta">' + roleName + '｜主題連結：' + (gm.themeType==="char" ? "性格「" + esc(gm.theme) + "」" : "《" + esc(gm.theme) + "》") + '｜適用場地：' + gm.venues.map(function(v){ return VENUE_LABEL[v]; }).join("、") + '｜遊戲庫編號 ' + gm.id + '</p>'
     + '<p><span class="lbl">目的／屬靈意義：</span>' + esc(gm.purpose) + '</p>'
@@ -1578,7 +1587,7 @@ L.push("\n## 團隊競賽專屬模板（模式化 8 關輪轉）");
 L.push("組裝方式：只用邏輯模式隨機組合（8 關輪轉、節奏、計分、防等、分組、書卷大綱對應關卡）；舊遊戲的完整關卡內容不在企劃中。");
 L.push("時間配比：150 分鐘範例＝介紹 10／闖關 120／頒獎收尾 20；本企劃 " + p.T + " 分鐘＝介紹 " + p.intro + "／闖關 " + p.gameTime + "／頒獎＋收尾 " + (p.awards+p.closingMin) + "，時間軸連續無空白。");
 L.push("輪轉：8 關，每輪 " + cp2.roundMin + " 分鐘（遊玩 7–8 分鐘＋換站緩衝），每組每關各玩一次。");
-cp2.stations.forEach(function(s){ L.push("- 第" + s.idx + "關【" + s.name + "】" + s.type + "｜對應大綱：" + s.point + (s.book ? "（本關出自《" + s.book + "》）" : "") + "｜模式：" + s.pattern + "｜計分：" + s.score); });
+cp2.stations.forEach(function(s){ L.push("- 第" + s.idx + "關【" + s.name + "】" + s.type + "｜對應大綱：" + s.point + (state.age==="child" ? "" : (s.book ? "（本關出自《" + s.book + "》）" : "")) + "｜模式：" + s.pattern + "｜計分：" + s.score); });
 L.push("統一計分：每關 1／3／5 分，8 關最高 40 分；對戰型勝 5 負 3；單隊型按區間換算（區間不重疊）。防等規則：對戰關等候 3 分鐘無對手，改單隊計分直接開始。分組模式：男女分開，範例為 B／S 各 6 組、每組 15–19 人。");
 }
 if(p.coop){
@@ -1915,12 +1924,12 @@ function buildCompete(theme, gameTime){
 function renderCompete(p){
   var cp = p.compete;
   var h = '<section class="block"><h3>團隊競賽專屬模板<span class="tag">模式化・8 關輪轉</span></h3>'
-    + '<p><strong>組裝方式：</strong>本模板只用<strong>邏輯模式</strong>（關數、節奏、計分、防等、分組、書卷大綱對應關卡）隨機組合；舊遊戲的完整關卡規則、台詞與道具清單不放進企劃。</p>'
+    + '<p><strong>組裝方式：</strong>本模板只用<strong>邏輯模式</strong>（關數、節奏、計分、防等、分組、' + (state.age==="child" ? "性格重點對應關卡" : "書卷大綱對應關卡") + '）隨機組合；舊遊戲的完整關卡規則、台詞與道具清單不放進企劃。</p>'
     + '<div class="kv">'
     + '<div><b>總時長配比（範例模式）</b>150 分鐘＝介紹 10／闖關 120／頒獎收尾 20。本企劃 ' + p.T + ' 分鐘＝介紹 ' + p.intro + '／闖關 ' + p.gameTime + '／頒獎＋收尾 ' + (p.awards+p.closingMin) + '，時間軸連續、無空白時段。</div>'
     + '<div><b>關卡節奏</b>共 8 關，每關遊玩 7–8 分鐘，每組每關各玩一次；每輪 ' + cp.roundMin + ' 分鐘（含換站緩衝），共 ' + cp.rounds + ' 輪輪轉。</div>'
     + '<div><b>分組模式</b>男女分開：範例模式為男生組（B）／女生組（S）各 6 組、每組 15–19 人；實際分組依上方「分組結果」與操作者所選範圍為準，站點容納人數按組人數調整。</div>'
-    + '<div><b>書卷大綱對應關卡</b>' + (p.theme.isMulti ? '所選 ' + p.theme.names.length + ' 卷（' + esc(p.theme.names.join("、")) + '）交錯對應到各關：每關分別取自不同書卷的一個大綱段落（見各關「對應大綱」與出處），經文任務來自不同書卷，真理主線最後匯歸一處。' : '每關對應' + esc(p.theme.title) + '的一個大綱段落（見各關「對應大綱」），關卡機制換了，真理主線不換。') + '</div>'
+    + '<div><b>' + (state.age==="child" ? "性格重點對應關卡" : "書卷大綱對應關卡") + '</b>' + (state.age==="child" ? ('每關對應本次操練的性格「' + esc(p.theme.kind==="char" ? p.theme.name : p.theme.title) + '」的一個重點（見各關「對應大綱」），關卡機制換了，操練的性格不換。') : (p.theme.isMulti ? '所選 ' + p.theme.names.length + ' 卷（' + esc(p.theme.names.join("、")) + '）交錯對應到各關：每關分別取自不同書卷的一個大綱段落（見各關「對應大綱」與出處），經文任務來自不同書卷，真理主線最後匯歸一處。' : '每關對應' + esc(p.theme.title) + '的一個大綱段落（見各關「對應大綱」），關卡機制換了，真理主線不換。')) + '</div>'
     + '</div>'
     + '<h4 style="font-family:\'Noto Serif TC\',serif; margin:16px 0 8px;">輪轉表（闖關時段）</h4><table class="tl"><tr><th>輪次</th><th>時間</th><th>內容</th></tr>';
   for(var i=0;i<cp.rounds;i++){
@@ -1928,11 +1937,11 @@ function renderCompete(p){
     h += '<tr><td>第 ' + (i+1) + ' 輪</td><td class="time">' + fmtClock(from) + '–' + fmtClock(to) + '</td><td>各組在本站遊玩 7–8 分鐘，其餘時間換站移動；對戰關適用防等規則</td></tr>';
   }
   h += '</table>'
-    + '<h4 style="font-family:\'Noto Serif TC\',serif; margin:16px 0 8px;">八關模式卡（機制模式 × 書卷大綱）</h4>';
+    + '<h4 style="font-family:\'Noto Serif TC\',serif; margin:16px 0 8px;">八關模式卡（機制模式 × ' + (state.age==="child" ? "性格重點" : "書卷大綱") + '）</h4>';
   cp.stations.forEach(function(s){
     h += '<div class="game"><h4>第 ' + s.idx + ' 關・' + esc(s.name) + '</h4>'
       + '<p class="gmeta">' + esc(s.type) + '｜遊玩 7–8 分鐘｜每組各玩一次</p>'
-      + '<p><span class="lbl">對應大綱：</span>' + esc(s.point) + (s.book ? ' <span class="lbl">（本關出自《' + esc(s.book) + '》）</span>' : '') + '</p>'
+      + '<p><span class="lbl">對應大綱：</span>' + esc(s.point) + (state.age==="child" ? "" : (s.book ? ' <span class="lbl">（本關出自《' + esc(s.book) + '》）</span>' : '')) + '</p>'
       + '<p><span class="lbl">模式：</span>' + esc(s.pattern) + '</p>'
       + '<p><span class="lbl">計分：</span>' + esc(s.score) + '</p></div>';
   });
@@ -1944,7 +1953,7 @@ function renderCompete(p){
 
 /* ================= 合作闖關專屬模板（模式化） ================= */
 /* 核心是邏輯模式：全體建造、三階段材料升級、線索分散、防卡關救援、申言者／寶庫管理者分工。
-   各站內容由遊戲庫隨機組合，模式不變。兒童專用此風格。 */
+   各站內容由遊戲庫隨機組合，模式不變。兒童可用風格之一（另有團隊競賽，2026-12-09）。 */
 function buildCoop(theme, gameTime){
   return {
     stages:[
